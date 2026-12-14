@@ -5,6 +5,7 @@
 
     Features:
     - Target selector (Nearest / Lowest HP / Highest Bounty / Manual)
+    - Double-click player lock (mouse double click on player = aimlock target)
     - Camlock (smooth + prediction)
     - Aim assist FOV circle
     - Player ESP (name, health, distance, bounty/honor)
@@ -12,13 +13,14 @@
     - Safe mode (low HP escape / tween to sky)
     - Auto skill/combo key press macro
     - Kill Mode (aggressive combo burst on target)
-    - One-key Full Combo (all skills fired in sequence)
+    - One-key Full Combo / Pro Combo cycle (Melee -> Sword -> Fruit)
+    - Auto combo on hit / on lock
     - Stick/Orbit to target
     - Auto Dodge / Escape movement
     - Fast attack / attack aura helpers
     - Movement: speed, jump, noclip, fly
     - Server hop / rejoin
-    - Mythical Fruit Gacha mode (Cousin gacha auto-reroll until mythical, cooldown bypass)
+    - Gacha Selected-Fruit Mode (Cousin gacha reroll until selected fruits, cooldown bypass attempts)
     - Team check + alive check
 ]]
 
@@ -72,18 +74,6 @@ local function getBounty(plr)
     return 0
 end
 
-local function getLevel(plr)
-    local d = plr:FindFirstChild("Data")
-    if d and d:FindFirstChild("Level") then
-        return tonumber(d.Level.Value) or 0
-    end
-    local ls = plr:FindFirstChild("leaderstats")
-    if ls and ls:FindFirstChild("Level") then
-        return tonumber(ls.Level.Value) or 0
-    end
-    return 0
-end
-
 local function worldPointToScreen(pos)
     local screenPos, onScreen = Camera:WorldToViewportPoint(pos)
     return Vector2.new(screenPos.X, screenPos.Y), onScreen, screenPos.Z
@@ -110,14 +100,15 @@ setDefault("TeamCheck", true)
 setDefault("AliveCheck", true)
 setDefault("TargetMode", "Nearest") -- Nearest, LowestHP, HighestBounty, Manual
 setDefault("ManualTargetName", "")
-setDefault("MaxDistance", 5000)
+setDefault("MaxDistance", 8000)
 
+setDefault("DoubleClickLock", true)
 setDefault("Camlock", false)
 setDefault("CamlockKey", "Q")
 setDefault("CamlockPart", "HumanoidRootPart")
-setDefault("CamlockSmoothness", 0.12)
-setDefault("Prediction", 0.125)
-setDefault("AimFOV", 300)
+setDefault("CamlockSmoothness", 0.08)
+setDefault("Prediction", 0.135)
+setDefault("AimFOV", 350)
 setDefault("ShowFOV", true)
 
 setDefault("ESP", true)
@@ -126,12 +117,12 @@ setDefault("ESPNames", true)
 setDefault("ESPHealth", true)
 setDefault("ESPDistance", true)
 setDefault("ESPBounty", true)
-setDefault("ESPMaxDistance", 6000)
+setDefault("ESPMaxDistance", 8000)
 
 setDefault("AutoBuso", true)
 setDefault("AutoKen", false)
 setDefault("AutoClick", false)
-setDefault("AutoClickDelay", 0.06)
+setDefault("AutoClickDelay", 0.05)
 
 setDefault("SafeMode", true)
 setDefault("SafeHealthPercent", 30)
@@ -139,53 +130,59 @@ setDefault("SafeHeight", 1200)
 setDefault("SafeTweenSpeed", 120)
 
 setDefault("SpeedEnabled", false)
-setDefault("WalkSpeed", 120)
+setDefault("WalkSpeed", 160)
 setDefault("JumpEnabled", false)
 setDefault("JumpPower", 150)
 setDefault("Noclip", false)
 setDefault("Fly", false)
-setDefault("FlySpeed", 180)
+setDefault("FlySpeed", 200)
 
 setDefault("AutoCombo", false)
-setDefault("ComboDelay", 0.25)
+setDefault("ComboDelay", 0.18)
 setDefault("ComboKeys", {"Z", "X", "C", "V"})
 
 -- Kill / Combo / Dodge
 setDefault("KillMode", false)
 setDefault("KillModeKey", "R")
 setDefault("AutoFullCombo", false)
+setDefault("AutoComboOnHit", true)
+setDefault("AutoComboOnLock", true)
 setDefault("FullComboKey", "T")
 setDefault("FullComboKeys", {"Z", "X", "C", "V", "F"})
-setDefault("FullComboDelay", 0.12)
+setDefault("MeleeComboKeys", {"Z", "X", "C"})
+setDefault("SwordComboKeys", {"Z", "X"})
+setDefault("FruitComboKeys", {"Z", "X", "C", "V", "F"})
+setDefault("ProComboCycle", true)
+setDefault("FullComboDelay", 0.10)
 setDefault("AimLockOnCombo", true)
 setDefault("AutoEquipWeapon", true)
 setDefault("WeaponType", "Melee") -- Melee, Sword, Blox Fruit
 
 setDefault("StickToTarget", false)
 setDefault("StickMode", "Behind") -- Behind, Above, Under, Front, Orbit
-setDefault("StickDistance", 6)
+setDefault("StickDistance", 5)
 setDefault("StickHeight", 0)
-setDefault("OrbitSpeed", 10)
-setDefault("OrbitRadius", 8)
+setDefault("OrbitSpeed", 12)
+setDefault("OrbitRadius", 7)
 
 setDefault("AutoDodge", false)
 setDefault("DodgeMode", "Orbit") -- Orbit, RandomBlink, Up
 setDefault("DodgeDistance", 12)
-setDefault("DodgeBlinkDelay", 0.15)
+setDefault("DodgeBlinkDelay", 0.12)
 
-setDefault("AttackAura", false)
+setDefault("AttackAura", true)
 setDefault("AttackAuraRange", 60)
-setDefault("FastAttack", false)
-setDefault("NoAttackCooldown", false)
+setDefault("FastAttack", true)
+setDefault("NoAttackCooldown", true)
 
--- Gacha (Mythical Only)
-setDefault("GachaOnlyMythical", false)
+-- Gacha (Selected Fruits Only)
+setDefault("GachaOnlyMythical", true)
 setDefault("GachaAutoSpin", false)
 setDefault("GachaBypassCooldown", true)
-setDefault("GachaSpinDelay", 0.5)
-setDefault("GachaMaxAttempts", 300)
+setDefault("GachaSpinDelay", 0.2)
+setDefault("GachaMaxAttempts", 1000)
 setDefault("GachaContinueAfterMythical", false)
-setDefault("MythicalList", {"Kitsune", "Leopard", "Dragon", "Yeti", "Gas", "Dough", "Spirit", "Control", "Venom", "Shadow", "Mammoth", "T-Rex"})
+setDefault("MythicalList", {"Kitsune", "Dragon", "Dragon-East", "Dragon-West"})
 
 -- =========================
 -- UI (Rayfield)
@@ -223,6 +220,12 @@ MainTab:CreateToggle({
 })
 
 MainTab:CreateToggle({
+    Name = "Double Click Player = Aimlock Target",
+    CurrentValue = CFG.DoubleClickLock,
+    Callback = function(v) CFG.DoubleClickLock = v end
+})
+
+MainTab:CreateToggle({
     Name = "Team Check",
     CurrentValue = CFG.TeamCheck,
     Callback = function(v) CFG.TeamCheck = v end
@@ -250,7 +253,7 @@ MainTab:CreateInput({
 
 MainTab:CreateSlider({
     Name = "Max Target Distance",
-    Range = {100, 10000},
+    Range = {100, 15000},
     Increment = 100,
     Suffix = "studs",
     CurrentValue = CFG.MaxDistance,
@@ -312,7 +315,7 @@ CombatTab:CreateSlider({
 
 CombatTab:CreateSlider({
     Name = "Aim FOV",
-    Range = {50, 800},
+    Range = {50, 1000},
     Increment = 10,
     Suffix = "px",
     CurrentValue = CFG.AimFOV,
@@ -325,10 +328,10 @@ CombatTab:CreateToggle({
     Callback = function(v) CFG.ShowFOV = v end
 })
 
-CombatTab:CreateSection("Kill Mode / Full Combo")
+CombatTab:CreateSection("Auto Combo / Kill Mode")
 
 CombatTab:CreateToggle({
-    Name = "Kill Mode (continuous full combo on target)",
+    Name = "Kill Mode (continuous combo on locked target)",
     CurrentValue = CFG.KillMode,
     Callback = function(v) CFG.KillMode = v end
 })
@@ -351,6 +354,24 @@ CombatTab:CreateToggle({
     Callback = function(v) CFG.AutoFullCombo = v end
 })
 
+CombatTab:CreateToggle({
+    Name = "Auto Combo On Hit (click karte hi combo start)",
+    CurrentValue = CFG.AutoComboOnHit,
+    Callback = function(v) CFG.AutoComboOnHit = v end
+})
+
+CombatTab:CreateToggle({
+    Name = "Auto Combo On Lock (double-click lock pe combo start)",
+    CurrentValue = CFG.AutoComboOnLock,
+    Callback = function(v) CFG.AutoComboOnLock = v end
+})
+
+CombatTab:CreateToggle({
+    Name = "Pro Combo Cycle (Melee -> Sword -> Fruit auto switch)",
+    CurrentValue = CFG.ProComboCycle,
+    Callback = function(v) CFG.ProComboCycle = v end
+})
+
 CombatTab:CreateInput({
     Name = "One-Tap Full Combo Key",
     CurrentValue = CFG.FullComboKey,
@@ -364,7 +385,7 @@ CombatTab:CreateInput({
 })
 
 CombatTab:CreateInput({
-    Name = "Full Combo Keys (comma separated)",
+    Name = "Full Combo Keys (fallback / normal)",
     CurrentValue = table.concat(CFG.FullComboKeys, ","),
     PlaceholderText = "Z,X,C,V,F",
     RemoveTextAfterFocusLost = true,
@@ -372,13 +393,54 @@ CombatTab:CreateInput({
         local keys = {}
         for part in string.gmatch(tostring(text), "[^,]+") do
             part = string.gsub(part, "%s+", "")
-            if #part > 0 then
-                table.insert(keys, string.upper(string.sub(part, 1, 1)))
-            end
+            if #part > 0 then table.insert(keys, string.upper(string.sub(part, 1, 1))) end
         end
-        if #keys > 0 then
-            CFG.FullComboKeys = keys
+        if #keys > 0 then CFG.FullComboKeys = keys end
+    end
+})
+
+CombatTab:CreateInput({
+    Name = "Melee Combo Keys",
+    CurrentValue = table.concat(CFG.MeleeComboKeys, ","),
+    PlaceholderText = "Z,X,C",
+    RemoveTextAfterFocusLost = true,
+    Callback = function(text)
+        local keys = {}
+        for part in string.gmatch(tostring(text), "[^,]+") do
+            part = string.gsub(part, "%s+", "")
+            if #part > 0 then table.insert(keys, string.upper(string.sub(part, 1, 1))) end
         end
+        if #keys > 0 then CFG.MeleeComboKeys = keys end
+    end
+})
+
+CombatTab:CreateInput({
+    Name = "Sword Combo Keys",
+    CurrentValue = table.concat(CFG.SwordComboKeys, ","),
+    PlaceholderText = "Z,X",
+    RemoveTextAfterFocusLost = true,
+    Callback = function(text)
+        local keys = {}
+        for part in string.gmatch(tostring(text), "[^,]+") do
+            part = string.gsub(part, "%s+", "")
+            if #part > 0 then table.insert(keys, string.upper(string.sub(part, 1, 1))) end
+        end
+        if #keys > 0 then CFG.SwordComboKeys = keys end
+    end
+})
+
+CombatTab:CreateInput({
+    Name = "Fruit Combo Keys",
+    CurrentValue = table.concat(CFG.FruitComboKeys, ","),
+    PlaceholderText = "Z,X,C,V,F",
+    RemoveTextAfterFocusLost = true,
+    Callback = function(text)
+        local keys = {}
+        for part in string.gmatch(tostring(text), "[^,]+") do
+            part = string.gsub(part, "%s+", "")
+            if #part > 0 then table.insert(keys, string.upper(string.sub(part, 1, 1))) end
+        end
+        if #keys > 0 then CFG.FruitComboKeys = keys end
     end
 })
 
@@ -404,7 +466,7 @@ CombatTab:CreateToggle({
 })
 
 CombatTab:CreateDropdown({
-    Name = "Weapon Type (for Auto Equip)",
+    Name = "Weapon Type (for Auto Equip / non-pro mode)",
     Options = {"Melee", "Sword", "Blox Fruit"},
     CurrentOption = {CFG.WeaponType},
     MultipleOptions = false,
@@ -450,7 +512,7 @@ CombatTab:CreateToggle({
 
 CombatTab:CreateSlider({
     Name = "Attack Aura Range / Hitbox",
-    Range = {10, 120},
+    Range = {10, 150},
     Increment = 1,
     Suffix = "studs",
     CurrentValue = CFG.AttackAuraRange,
@@ -509,7 +571,7 @@ CombatTab:CreateSlider({
 
 CombatTab:CreateSlider({
     Name = "Orbit Speed",
-    Range = {1, 30},
+    Range = {1, 40},
     Increment = 1,
     Suffix = "",
     CurrentValue = CFG.OrbitSpeed,
@@ -654,7 +716,7 @@ MoveTab:CreateSlider({
 })
 
 -- =========================
--- GACHA (MYTHICAL ONLY)
+-- GACHA (SELECTED FRUITS ONLY)
 -- =========================
 local gachaRunning = false
 local gachaLastResult = "none"
@@ -669,12 +731,12 @@ local function normalizeFruitName(name)
     return name
 end
 
-local function isMythicalFruit(name)
+local function isWantedFruit(name)
     local n = string.lower(normalizeFruitName(name))
     if n == "" then return false end
-    for _, myth in ipairs(CFG.MythicalList or {}) do
-        local m = string.lower(normalizeFruitName(myth))
-        if m ~= "" and n:find(m, 1, true) then
+    for _, wanted in ipairs(CFG.MythicalList or {}) do
+        local w = string.lower(normalizeFruitName(wanted))
+        if w ~= "" and n:find(w, 1, true) then
             return true
         end
     end
@@ -699,10 +761,31 @@ local function extractFruitName(result)
     return nil
 end
 
+local function detectRecentFruit()
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    local char = getChar(LocalPlayer)
+
+    local function scan(container)
+        if not container then return nil end
+        for _, t in ipairs(container:GetChildren()) do
+            if t:IsA("Tool") then
+                local tip = string.lower(t.ToolTip or "")
+                local name = tostring(t.Name or "")
+                if tip:find("fruit", 1, true) or name:lower():find("fruit", 1, true) then
+                    return name
+                end
+            end
+        end
+        return nil
+    end
+
+    return scan(backpack) or scan(char)
+end
+
 local function updateGachaStatus(extra)
     if not GachaStatus then return end
     local mode = "OFF"
-    if CFG.GachaOnlyMythical then mode = "ONLY MYTHICAL" end
+    if CFG.GachaOnlyMythical then mode = "SELECTED FRUITS ONLY" end
     if CFG.GachaAutoSpin then mode = mode .. " + AUTO LOOP" end
     if CFG.GachaBypassCooldown then mode = mode .. " + BYPASS" end
     local running = gachaRunning and "RUNNING" or "IDLE"
@@ -722,7 +805,8 @@ end
 local function tryBypassGachaCooldown()
     pcall(function()
         local plr = LocalPlayer
-        for _, name in ipairs({"CousinCooldown", "GachaCooldown", "FruitGachaCooldown", "Cousin", "Gacha"}) do
+
+        for _, name in ipairs({"CousinCooldown", "GachaCooldown", "FruitGachaCooldown", "Cousin", "Gacha", "CousinDealerCooldown"}) do
             local v = plr:FindFirstChild(name, true)
             if v then
                 if v:IsA("BoolValue") then
@@ -735,16 +819,29 @@ local function tryBypassGachaCooldown()
             end
         end
 
-        -- Best-effort: clear local cooldown GUI labels if present
+        local data = plr:FindFirstChild("Data")
+        if data then
+            for _, v in ipairs(data:GetDescendants()) do
+                if v:IsA("NumberValue") or v:IsA("IntValue") then
+                    local n = string.lower(v.Name)
+                    if n:find("cousin", 1, true) or n:find("gacha", 1, true) or n:find("dealer", 1, true) then
+                        if n:find("cool", 1, true) or n:find("time", 1, true) or n:find("timer", 1, true) then
+                            v.Value = 0
+                        end
+                    end
+                end
+            end
+        end
+
         local playerGui = plr:FindFirstChild("PlayerGui")
         if playerGui then
             for _, gui in ipairs(playerGui:GetDescendants()) do
                 if gui:IsA("TextLabel") or gui:IsA("TextButton") then
                     local t = string.lower(gui.Text or "")
-                    if t:find("cooldown", 1, true) or t:find("next roll", 1, true) or t:find("wait", 1, true) then
-                        -- Don't nuke everything; only small labels that look like timers
-                        if #t < 60 then
-                            gui.Text = ""
+                    if t:find("cooldown", 1, true) or t:find("next roll", 1, true) or t:find("next spin", 1, true) or t:find("come back", 1, true) then
+                        if #t < 80 then
+                            pcall(function() gui.Text = "Ready" end)
+                            pcall(function() gui.Visible = false end)
                         end
                     end
                 end
@@ -763,24 +860,35 @@ local function spinGachaOnce()
         tryBypassGachaCooldown()
     end
 
-    local ok, result = pcall(function()
-        return commF:InvokeServer("Cousin", "Buy")
-    end)
+    local attempts = {
+        function() return commF:InvokeServer("Cousin", "Buy") end,
+        function() return commF:InvokeServer("Cousin", "Buy", true) end,
+        function() return commF:InvokeServer("Cousin", "Buy", 1) end,
+    }
 
-    if not ok then
-        return nil, "Invoke error: " .. tostring(result)
+    local lastErr = nil
+    for _, fn in ipairs(attempts) do
+        local ok, result = pcall(fn)
+        if ok then
+            local fruitName = extractFruitName(result)
+            if fruitName and fruitName ~= "" then
+                return fruitName, nil
+            end
+            if result == true then
+                local found = detectRecentFruit()
+                if found then return found, nil end
+                return "Purchased(true)", nil
+            end
+            lastErr = "No fruit name in result (type: " .. typeof(result) .. ")"
+        else
+            lastErr = tostring(result)
+        end
     end
 
-    local fruitName = extractFruitName(result)
-    if fruitName and fruitName ~= "" then
-        return fruitName, nil
-    end
+    local found = detectRecentFruit()
+    if found then return found, nil end
 
-    if result == true then
-        return nil, "Purchase returned true (fruit name not exposed by server response)"
-    end
-
-    return nil, "No fruit name in result (type: " .. typeof(result) .. ")"
+    return nil, lastErr or "Unknown gacha error"
 end
 
 local function stopGacha()
@@ -803,7 +911,7 @@ local function startGachaLoop(forceOnce)
     updateGachaStatus("Starting...")
 
     task.spawn(function()
-        local maxAttempts = math.max(1, math.floor(tonumber(CFG.GachaMaxAttempts) or 300))
+        local maxAttempts = math.max(1, math.floor(tonumber(CFG.GachaMaxAttempts) or 1000))
 
         while gachaRunning and CFG.Enabled do
             gachaAttempts += 1
@@ -811,37 +919,31 @@ local function startGachaLoop(forceOnce)
 
             if fruitName then
                 gachaLastResult = fruitName
-                local mythical = isMythicalFruit(fruitName)
+                local wanted = isWantedFruit(fruitName)
 
-                if mythical then
-                    updateGachaStatus("MYTHICAL MILA: " .. tostring(fruitName))
+                if wanted then
+                    updateGachaStatus("TARGET FRUIT MILA: " .. tostring(fruitName))
                     Rayfield:Notify({
-                        Title = "Mythical Gacha",
-                        Content = "MYTHICAL MILA: " .. tostring(fruitName) .. " (attempts: " .. gachaAttempts .. ")",
+                        Title = "Target Fruit",
+                        Content = "MILA: " .. tostring(fruitName) .. " (attempts: " .. gachaAttempts .. ")",
                         Duration = 7
                     })
 
-                    -- Continue only if auto spin loop is explicitly on and user wants continuous rolling
                     if CFG.GachaAutoSpin and CFG.GachaContinueAfterMythical then
-                        -- keep rolling for more mythicals
+                        -- continue spinning for more
                     else
                         gachaRunning = false
                         break
                     end
                 else
                     if CFG.GachaOnlyMythical then
-                        updateGachaStatus("Got: " .. tostring(fruitName) .. " (not mythical, rerolling...)")
-                        Rayfield:Notify({
-                            Title = "Gacha Roll",
-                            Content = "Got: " .. tostring(fruitName) .. " | not mythical, rerolling...",
-                            Duration = 2
-                        })
+                        updateGachaStatus("Got: " .. tostring(fruitName) .. " (target nahi, reroll...)")
                     else
                         updateGachaStatus("Got: " .. tostring(fruitName))
                         Rayfield:Notify({
                             Title = "Gacha Roll",
                             Content = "Got: " .. tostring(fruitName),
-                            Duration = 3
+                            Duration = 2
                         })
                         if not CFG.GachaAutoSpin then
                             gachaRunning = false
@@ -850,15 +952,13 @@ local function startGachaLoop(forceOnce)
                     end
                 end
             else
-                gachaLastResult = "Error: " .. tostring(err)
-                updateGachaStatus("Error: " .. tostring(err))
-                Rayfield:Notify({
-                    Title = "Gacha Error",
-                    Content = tostring(err),
-                    Duration = 4
-                })
-                gachaRunning = false
-                break
+                local errText = tostring(err)
+                gachaLastResult = "Error: " .. errText
+                updateGachaStatus("Error: " .. errText .. " | retrying...")
+                if not CFG.GachaBypassCooldown then
+                    gachaRunning = false
+                    break
+                end
             end
 
             if (not CFG.GachaOnlyMythical) and (not CFG.GachaAutoSpin) then
@@ -877,13 +977,17 @@ local function startGachaLoop(forceOnce)
                 break
             end
 
-            local delay = tonumber(CFG.GachaSpinDelay) or 0.5
+            local delay = tonumber(CFG.GachaSpinDelay) or 0.2
             if CFG.GachaBypassCooldown then
                 delay = math.clamp(delay, 0, 10)
+                if delay == 0 then
+                    task.wait() -- yield once, no timer wait
+                else
+                    task.wait(delay)
+                end
             else
-                delay = math.clamp(delay, 0.2, 10)
+                task.wait(math.clamp(delay, 0.2, 10))
             end
-            task.wait(delay)
         end
 
         if not gachaRunning then
@@ -892,7 +996,7 @@ local function startGachaLoop(forceOnce)
     end)
 end
 
-GachaTab:CreateSection("Mythical Fruit Gacha (Cousin)")
+GachaTab:CreateSection("Selected Fruit Gacha (Cousin)")
 
 GachaStatus = GachaTab:CreateParagraph({
     Title = "Gacha Status",
@@ -900,7 +1004,7 @@ GachaStatus = GachaTab:CreateParagraph({
 })
 
 GachaTab:CreateToggle({
-    Name = "Only Mythical Mode (spin kare to mythical tak auto-reroll)",
+    Name = "Only Selected Fruits Mode (target fruit tak auto-reroll)",
     CurrentValue = CFG.GachaOnlyMythical,
     Callback = function(v)
         CFG.GachaOnlyMythical = v
@@ -925,7 +1029,7 @@ GachaTab:CreateToggle({
 })
 
 GachaTab:CreateToggle({
-    Name = "Continue After Mythical (Auto Loop mein next mythical bhi dhundhta rahe)",
+    Name = "Continue After Target Fruit (loop mein next target bhi dhundhta rahe)",
     CurrentValue = CFG.GachaContinueAfterMythical,
     Callback = function(v)
         CFG.GachaContinueAfterMythical = v
@@ -934,7 +1038,7 @@ GachaTab:CreateToggle({
 })
 
 GachaTab:CreateToggle({
-    Name = "Bypass Cooldown (direct remote + no wait)",
+    Name = "Bypass Cooldown (direct remote + no wait + timer cleanup)",
     CurrentValue = CFG.GachaBypassCooldown,
     Callback = function(v)
         CFG.GachaBypassCooldown = v
@@ -945,7 +1049,7 @@ GachaTab:CreateToggle({
 GachaTab:CreateSlider({
     Name = "Spin Delay",
     Range = {0, 10},
-    Increment = 0.1,
+    Increment = 0.05,
     Suffix = "s",
     CurrentValue = CFG.GachaSpinDelay,
     Callback = function(v) CFG.GachaSpinDelay = v end
@@ -953,7 +1057,7 @@ GachaTab:CreateSlider({
 
 GachaTab:CreateSlider({
     Name = "Max Attempts (safety)",
-    Range = {10, 2000},
+    Range = {10, 5000},
     Increment = 10,
     Suffix = "",
     CurrentValue = CFG.GachaMaxAttempts,
@@ -961,9 +1065,9 @@ GachaTab:CreateSlider({
 })
 
 GachaTab:CreateInput({
-    Name = "Mythical List (comma separated)",
+    Name = "Target Fruit List (comma separated)",
     CurrentValue = table.concat(CFG.MythicalList, ","),
-    PlaceholderText = "Kitsune,Leopard,Dragon,Yeti,Gas,Dough,Spirit,Control,Venom,Shadow,Mammoth,T-Rex",
+    PlaceholderText = "Kitsune,Dragon,Dragon-East,Dragon-West",
     RemoveTextAfterFocusLost = true,
     Callback = function(text)
         local list = {}
@@ -976,7 +1080,7 @@ GachaTab:CreateInput({
         end
         if #list > 0 then
             CFG.MythicalList = list
-            updateGachaStatus("Mythical list updated.")
+            updateGachaStatus("Target fruit list updated.")
         end
     end
 })
@@ -1002,8 +1106,16 @@ GachaTab:CreateButton({
 
 GachaTab:CreateParagraph({
     Title = "Note",
-    Content = "Only Mythical Mode ON = har roll result check hoga, mythical nahi mila to auto-reroll. Bypass Cooldown ON = direct CommF_ remote call, UI cooldown wait skip. Server-side cooldown/Beli cost game ke rules par depend hai."
+    Content = "Default target: Kitsune + Dragon (East/West names match). Bypass ON = direct CommF_ Cousin Buy remote, cooldown UI cleanup, no timer wait. Agar server-side cooldown hard enforce ho to remote reject karega; script retry karegi aur status mein error dikhega."
 })
+
+task.spawn(function()
+    while task.wait(0.5) do
+        if CFG.Enabled and CFG.GachaBypassCooldown then
+            tryBypassGachaCooldown()
+        end
+    end
+end)
 
 -- =========================
 -- MISC
@@ -1112,7 +1224,7 @@ local function isValidTarget(plr)
     local hrp = getHRP(plr)
     if not myHRP or not hrp then return false end
     local dist = (myHRP.Position - hrp.Position).Magnitude
-    if dist > CFG.MaxDistance then return false end
+    if dist > (tonumber(CFG.MaxDistance) or 8000) then return false end
     return true, dist
 end
 
@@ -1163,13 +1275,12 @@ local function getTarget()
                 end
             elseif CFG.TargetMode == "HighestBounty" then
                 local b = getBounty(plr)
-                local score = -b -- higher bounty => lower score
+                local score = -b
                 if score < bestScore then
                     bestScore = score
                     best = plr
                 end
             else
-                -- fallback nearest
                 if dist < bestScore then
                     bestScore = dist
                     best = plr
@@ -1200,15 +1311,6 @@ end
 -- ESP
 -- =========================
 getgenv()._P_ESPObjects = getgenv()._P_ESPObjects or {}
-
-local function clearESP()
-    for _, obj in pairs(getgenv()._P_ESPObjects) do
-        if obj and obj.Remove then
-            pcall(function() obj:Remove() end)
-        end
-    end
-    table.clear(getgenv()._P_ESPObjects)
-end
 
 local function newDrawing(className)
     if Drawing and Drawing.new then
@@ -1440,7 +1542,7 @@ local function equipWeaponType(wantedType)
         elseif wanted == "Sword" then
             return tip == "sword" or tip:find("sword", 1, true)
         elseif wanted == "Blox Fruit" then
-            return tip == "blox fruit" or tip:find("blox fruit", 1, true) or tip:find("fruit", 1, true)
+            return tip == "blox fruit" or tip:find("blox fruit", 1, true) or (tip:find("fruit", 1, true) and not tip:find("gun", 1, true))
         end
         return false
     end
@@ -1451,7 +1553,7 @@ local function equipWeaponType(wantedType)
     for _, t in ipairs(backpack:GetChildren()) do
         if isWanted(t) then
             pcall(function()
-                hum = getHum(LocalPlayer)
+                local hum = getHum(LocalPlayer)
                 if hum then hum:EquipTool(t) end
             end)
             return
@@ -1460,7 +1562,7 @@ local function equipWeaponType(wantedType)
 end
 
 local function tryFastAttack()
-    if not (CFG.FastAttack or CFG.NoAttackCooldown or CFG.AttackAura) then return end
+    if not (CFG.FastAttack or CFG.NoAttackCooldown or CFG.AttackAura or CFG.KillMode) then return end
 
     pcall(function()
         local ps = LocalPlayer:FindFirstChild("PlayerScripts")
@@ -1471,7 +1573,7 @@ local function tryFastAttack()
         local controller = CombatFramework and CombatFramework.activeController
         if not controller then return end
 
-        if CFG.FastAttack or CFG.NoAttackCooldown then
+        if CFG.FastAttack or CFG.NoAttackCooldown or CFG.KillMode then
             pcall(function() controller.timeToNextAttack = 0 end)
             pcall(function() controller.timeToNextAttack = -(math.huge) end)
             pcall(function() controller.hitboxMagnitude = math.max(tonumber(CFG.AttackAuraRange) or 60, 60) end)
@@ -1479,6 +1581,7 @@ local function tryFastAttack()
             pcall(function() controller.increment = 4 end)
             pcall(function() controller.blocking = false end)
             pcall(function() controller.timeToNextBlock = 0 end)
+            pcall(function() controller.focusStart = 0 end)
         end
     end)
 end
@@ -1488,7 +1591,7 @@ end
 -- =========================
 local comboRunning = false
 
-local function runFullCombo(target)
+local function runProCombo(target)
     if comboRunning then return end
     comboRunning = true
 
@@ -1499,26 +1602,40 @@ local function runFullCombo(target)
             return
         end
 
-        if CFG.AutoEquipWeapon then
-            equipWeaponType(CFG.WeaponType)
-            task.wait(0.05)
+        local function doKeys(keys)
+            for _, key in ipairs(keys or {}) do
+                if not CFG.Enabled then return end
+                local live = CurrentTarget or t
+                if not isAlive(live) then return end
+                if CFG.AimLockOnCombo then CurrentTarget = live end
+                pressKey(key)
+                mouseClick()
+                task.wait(math.clamp(tonumber(CFG.FullComboDelay) or 0.10, 0.03, 1))
+            end
         end
 
-        local keys = CFG.FullComboKeys or {"Z", "X", "C", "V", "F"}
-        for _, key in ipairs(keys) do
-            if not CFG.Enabled then break end
-            if not (CurrentTarget or t) then break end
+        if CFG.ProComboCycle then
+            equipWeaponType("Melee")
+            task.wait(0.08)
+            doKeys(CFG.MeleeComboKeys)
 
-            local liveTarget = CurrentTarget or t
-            if not isAlive(liveTarget) then break end
+            equipWeaponType("Sword")
+            task.wait(0.08)
+            doKeys(CFG.SwordComboKeys)
 
-            if CFG.AimLockOnCombo then
-                CurrentTarget = liveTarget
+            equipWeaponType("Blox Fruit")
+            task.wait(0.08)
+            doKeys(CFG.FruitComboKeys)
+
+            equipWeaponType("Melee")
+            task.wait(0.05)
+            doKeys(CFG.MeleeComboKeys)
+        else
+            if CFG.AutoEquipWeapon then
+                equipWeaponType(CFG.WeaponType)
+                task.wait(0.05)
             end
-
-            pressKey(key)
-            mouseClick()
-            task.wait(math.clamp(tonumber(CFG.FullComboDelay) or 0.12, 0.03, 1))
+            doKeys(CFG.FullComboKeys)
         end
 
         comboRunning = false
@@ -1532,7 +1649,7 @@ local lastDodgeBlink = 0
 
 local function getStickCFrame(targetHRP)
     local mode = CFG.StickMode or "Behind"
-    local dist = tonumber(CFG.StickDistance) or 6
+    local dist = tonumber(CFG.StickDistance) or 5
     local h = tonumber(CFG.StickHeight) or 0
 
     if mode == "Behind" then
@@ -1544,8 +1661,8 @@ local function getStickCFrame(targetHRP)
     elseif mode == "Under" then
         return targetHRP.CFrame * CFrame.new(0, -math.max(dist, 3), 0)
     elseif mode == "Orbit" then
-        local angle = tick() * (tonumber(CFG.OrbitSpeed) or 10)
-        local r = tonumber(CFG.OrbitRadius) or 8
+        local angle = tick() * (tonumber(CFG.OrbitSpeed) or 12)
+        local r = tonumber(CFG.OrbitRadius) or 7
         local offset = Vector3.new(math.cos(angle) * r, h, math.sin(angle) * r)
         return CFrame.new(targetHRP.Position + offset, targetHRP.Position)
     end
@@ -1558,8 +1675,8 @@ local function getDodgeCFrame(targetHRP)
     local d = tonumber(CFG.DodgeDistance) or 12
 
     if mode == "Orbit" then
-        local angle = tick() * 12
-        local y = math.sin(tick() * 7) * math.min(d, 10)
+        local angle = tick() * 14
+        local y = math.sin(tick() * 8) * math.min(d, 10)
         local offset = Vector3.new(math.cos(angle) * d, y, math.sin(angle) * d)
         return CFrame.new(targetHRP.Position + offset, targetHRP.Position)
     elseif mode == "RandomBlink" then
@@ -1584,11 +1701,27 @@ local function getDodgeCFrame(targetHRP)
 end
 
 -- =========================
+-- DOUBLE CLICK TARGET LOCK
+-- =========================
+local lastClickTime = 0
+local lastClickTarget = nil
+
+local function getPlayerFromMouse()
+    local mouse = LocalPlayer:GetMouse()
+    if not mouse then return nil end
+    local target = mouse.Target
+    if not target then return nil end
+    local model = target:FindFirstAncestorOfClass("Model")
+    if not model then return nil end
+    return Players:GetPlayerFromCharacter(model)
+end
+
+-- =========================
 -- COMBAT LOOPS
 -- =========================
 task.spawn(function()
     while task.wait(0.03) do
-        local delay = tonumber(CFG.AutoClickDelay) or 0.06
+        local delay = tonumber(CFG.AutoClickDelay) or 0.05
         if CFG.Enabled and (CFG.AutoClick or CFG.AttackAura or CFG.KillMode) then
             local hum = getHum(LocalPlayer)
             local shouldClick = CFG.AutoClick
@@ -1624,7 +1757,7 @@ task.spawn(function()
             for _, key in ipairs(CFG.ComboKeys or {}) do
                 if not (CFG.Enabled and CFG.AutoCombo and CurrentTarget) then break end
                 pressKey(key)
-                task.wait(math.clamp(tonumber(CFG.ComboDelay) or 0.25, 0.05, 2))
+                task.wait(math.clamp(tonumber(CFG.ComboDelay) or 0.18, 0.05, 2))
             end
         end
     end
@@ -1633,8 +1766,8 @@ end)
 task.spawn(function()
     while task.wait(0.15) do
         if CFG.Enabled and (CFG.KillMode or CFG.AutoFullCombo) and CurrentTarget and isAlive(CurrentTarget) then
-            runFullCombo(CurrentTarget)
-            task.wait(0.25)
+            runProCombo(CurrentTarget)
+            task.wait(0.2)
         end
     end
 end)
@@ -1684,7 +1817,7 @@ local function startFly()
 
         local cam = Workspace.CurrentCamera
         local move = Vector3.zero
-        local speed = tonumber(CFG.FlySpeed) or 180
+        local speed = tonumber(CFG.FlySpeed) or 200
 
         if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += cam.CFrame.LookVector end
         if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= cam.CFrame.LookVector end
@@ -1743,10 +1876,49 @@ task.spawn(function()
 end)
 
 -- =========================
--- MAIN RENDER LOOP
+-- INPUT / MAIN RENDER LOOP
 -- =========================
 UserInputService.InputBegan:Connect(function(input, gpe)
     if gpe then return end
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        local now = tick()
+        local clickedPlr = getPlayerFromMouse()
+
+        if CFG.DoubleClickLock and clickedPlr and clickedPlr ~= LocalPlayer then
+            if (now - lastClickTime) <= 0.35 and lastClickTarget == clickedPlr then
+                CFG.TargetMode = "Manual"
+                CFG.ManualTargetName = clickedPlr.Name
+                CurrentTarget = clickedPlr
+                CFG.Camlock = true
+                Rayfield:Notify({
+                    Title = "Target Locked",
+                    Content = clickedPlr.DisplayName .. " (@" .. clickedPlr.Name .. ")",
+                    Duration = 3
+                })
+
+                if CFG.AutoComboOnLock then
+                    task.spawn(function()
+                        task.wait(0.05)
+                        runProCombo(clickedPlr)
+                    end)
+                end
+            end
+            lastClickTarget = clickedPlr
+        else
+            lastClickTarget = nil
+        end
+
+        lastClickTime = now
+
+        if CFG.AutoComboOnHit and CurrentTarget and isAlive(CurrentTarget) then
+            task.spawn(function()
+                task.wait(0.03)
+                runProCombo(CurrentTarget)
+            end)
+        end
+    end
+
     if input.UserInputType == Enum.UserInputType.Keyboard then
         local keyName = input.KeyCode.Name
         if keyName == string.upper(tostring(CFG.CamlockKey or "Q")) then
@@ -1764,7 +1936,7 @@ UserInputService.InputBegan:Connect(function(input, gpe)
                 Duration = 2
             })
         elseif keyName == string.upper(tostring(CFG.FullComboKey or "T")) then
-            runFullCombo(CurrentTarget or getTarget())
+            runProCombo(CurrentTarget or getTarget())
             Rayfield:Notify({
                 Title = "Full Combo",
                 Content = "Combo burst fired",
@@ -1780,7 +1952,7 @@ RunService.RenderStepped:Connect(function()
 
     if FOVCircle then
         FOVCircle.Visible = CFG.ShowFOV and CFG.Camlock and CFG.Enabled
-        FOVCircle.Radius = tonumber(CFG.AimFOV) or 300
+        FOVCircle.Radius = tonumber(CFG.AimFOV) or 350
         FOVCircle.Position = UserInputService:GetMouseLocation()
     end
 
@@ -1852,8 +2024,8 @@ RunService.RenderStepped:Connect(function()
             if (not allow) and CFG.TargetMode == "Manual" then
                 allow = true
             end
-            if (CFG.AimFOV or 300) >= 790 then
-                allow = onScreen
+            if (CFG.AimFOV or 350) >= 990 then
+                allow = true
             end
             if CFG.KillMode then
                 allow = true
@@ -1862,7 +2034,7 @@ RunService.RenderStepped:Connect(function()
             if allow then
                 local camPos = cam.CFrame.Position
                 local goal = CFrame.lookAt(camPos, predicted)
-                local smooth = math.clamp(tonumber(CFG.CamlockSmoothness) or 0.12, 0, 1)
+                local smooth = math.clamp(tonumber(CFG.CamlockSmoothness) or 0.08, 0, 1)
                 if smooth <= 0 then
                     cam.CFrame = goal
                 else
@@ -1879,7 +2051,7 @@ RunService.RenderStepped:Connect(function()
             if CFG.AutoDodge then
                 local mode = CFG.DodgeMode or "Orbit"
                 if mode == "RandomBlink" then
-                    if tick() - lastDodgeBlink >= (tonumber(CFG.DodgeBlinkDelay) or 0.15) then
+                    if tick() - lastDodgeBlink >= (tonumber(CFG.DodgeBlinkDelay) or 0.12) then
                         lastDodgeBlink = tick()
                         pcall(function()
                             myHRP.CFrame = getDodgeCFrame(targetHRP)
@@ -1915,7 +2087,7 @@ RunService.RenderStepped:Connect(function()
                     local dist = (myHRP2.Position - hrp.Position).Magnitude
                     local sameTeam = CFG.TeamCheck and LocalPlayer.Team and plr.Team and (LocalPlayer.Team == plr.Team)
 
-                    if dist <= (tonumber(CFG.ESPMaxDistance) or 6000) and not sameTeam then
+                    if dist <= (tonumber(CFG.ESPMaxDistance) or 8000) and not sameTeam then
                         local pos, onScreen = worldPointToScreen(hrp.Position + Vector3.new(0, 2.5, 0))
                         if onScreen then
                             local parts = {}
@@ -1981,7 +2153,7 @@ end)
 
 Rayfield:Notify({
     Title = "P Bounty Hunter",
-    Content = "Loaded. PvP + Mythical Gacha ready.",
+    Content = "Loaded. PvP + Selected Fruit Gacha ready.",
     Duration = 6
 })
 

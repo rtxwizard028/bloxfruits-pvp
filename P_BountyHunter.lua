@@ -14,6 +14,7 @@
     - Fast click / basic auto-attack trigger
     - Movement: speed, jump, noclip, fly
     - Server hop / rejoin
+    - Mythical Fruit Gacha mode (Cousin gacha auto-reroll until mythical)
     - Team check + alive check
 ]]
 
@@ -145,6 +146,13 @@ setDefault("AutoCombo", false)
 setDefault("ComboDelay", 0.35)
 setDefault("ComboKeys", {"Z", "X", "C", "V"})
 
+-- Gacha (Mythical Only)
+setDefault("GachaOnlyMythical", false)
+setDefault("GachaAutoSpin", false)
+setDefault("GachaSpinDelay", 1.0)
+setDefault("GachaMaxAttempts", 200)
+setDefault("MythicalList", {"Kitsune", "Leopard", "Dragon", "Yeti", "Gas", "Dough", "Spirit", "Control", "Venom", "Shadow", "Mammoth", "T-Rex"})
+
 -- =========================
 -- UI (Rayfield)
 -- =========================
@@ -169,6 +177,7 @@ local MainTab = Window:CreateTab("Main", 4483362458)
 local CombatTab = Window:CreateTab("Combat", 4483362458)
 local VisualTab = Window:CreateTab("Visuals", 4483362458)
 local MoveTab = Window:CreateTab("Movement", 4483362458)
+local GachaTab = Window:CreateTab("Gacha", 4483362458)
 local MiscTab = Window:CreateTab("Misc", 4483362458)
 
 MainTab:CreateSection("Targeting")
@@ -439,6 +448,293 @@ MoveTab:CreateSlider({
     Callback = function(v) CFG.FlySpeed = v end
 })
 
+-- =========================
+-- GACHA (MYTHICAL ONLY)
+-- =========================
+local gachaRunning = false
+local gachaLastResult = "none"
+local gachaAttempts = 0
+local GachaStatus = nil
+
+local function normalizeFruitName(name)
+    name = tostring(name or "")
+    name = string.gsub(name, "%s*Fruit%s*$", "")
+    name = string.gsub(name, "^%s+", "")
+    name = string.gsub(name, "%s+$", "")
+    return name
+end
+
+local function isMythicalFruit(name)
+    local n = string.lower(normalizeFruitName(name))
+    if n == "" then return false end
+    for _, myth in ipairs(CFG.MythicalList or {}) do
+        local m = string.lower(normalizeFruitName(myth))
+        if m ~= "" and n:find(m, 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
+local function extractFruitName(result)
+    if type(result) == "string" then
+        return result
+    end
+    if type(result) == "table" then
+        if type(result.Name) == "string" then return result.Name end
+        if type(result[1]) == "string" then return result[1] end
+        if type(result.Fruit) == "string" then return result.Fruit end
+        if type(result.fruit) == "string" then return result.fruit end
+        for _, v in pairs(result) do
+            if type(v) == "string" and v ~= "" then
+                return v
+            end
+        end
+    end
+    return nil
+end
+
+local function updateGachaStatus(extra)
+    if not GachaStatus then return end
+    local mode = "OFF"
+    if CFG.GachaOnlyMythical then mode = "ONLY MYTHICAL" end
+    if CFG.GachaAutoSpin then mode = mode .. " + AUTO LOOP" end
+    local running = gachaRunning and "RUNNING" or "IDLE"
+    local line = string.format(
+        "%s | Mode: %s\nLast: %s | Attempts: %s",
+        running,
+        mode,
+        tostring(gachaLastResult),
+        tostring(gachaAttempts)
+    )
+    if extra and extra ~= "" then
+        line = line .. "\n" .. tostring(extra)
+    end
+    GachaStatus:Set({Title = "Gacha Status", Content = line})
+end
+
+local function spinGachaOnce()
+    local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+    if not remotes then return nil, "Remotes folder not found" end
+    local commF = remotes:FindFirstChild("CommF_")
+    if not commF then return nil, "CommF_ not found" end
+
+    local ok, result = pcall(function()
+        return commF:InvokeServer("Cousin", "Buy")
+    end)
+
+    if not ok then
+        return nil, "Invoke error: " .. tostring(result)
+    end
+
+    local fruitName = extractFruitName(result)
+    if fruitName and fruitName ~= "" then
+        return fruitName, nil
+    end
+
+    -- Some servers may return status booleans/tables without fruit name
+    if result == true then
+        return nil, "Purchase returned true (fruit name not exposed by server response)"
+    end
+
+    return nil, "No fruit name in result (type: " .. typeof(result) .. ")"
+end
+
+local function stopGacha()
+    gachaRunning = false
+    updateGachaStatus("Stopped.")
+end
+
+local function startGachaLoop(forceOnce)
+    if gachaRunning then
+        Rayfield:Notify({
+            Title = "Gacha",
+            Content = "Already running.",
+            Duration = 2
+        })
+        return
+    end
+
+    gachaRunning = true
+    gachaAttempts = 0
+    updateGachaStatus("Starting...")
+
+    task.spawn(function()
+        local maxAttempts = math.max(1, math.floor(tonumber(CFG.GachaMaxAttempts) or 200))
+
+        while gachaRunning and CFG.Enabled do
+            gachaAttempts += 1
+            local fruitName, err = spinGachaOnce()
+
+            if fruitName then
+                gachaLastResult = fruitName
+                local mythical = isMythicalFruit(fruitName)
+
+                if mythical then
+                    updateGachaStatus("MYTHICAL MILA: " .. tostring(fruitName))
+                    Rayfield:Notify({
+                        Title = "Mythical Gacha",
+                        Content = "MYTHICAL MILA: " .. tostring(fruitName) .. " (attempts: " .. gachaAttempts .. ")",
+                        Duration = 7
+                    })
+                    gachaRunning = false
+                    break
+                else
+                    if CFG.GachaOnlyMythical then
+                        updateGachaStatus("Got: " .. tostring(fruitName) .. " (not mythical, rerolling...)")
+                        Rayfield:Notify({
+                            Title = "Gacha Roll",
+                            Content = "Got: " .. tostring(fruitName) .. " | not mythical, rerolling...",
+                            Duration = 2
+                        })
+                    else
+                        updateGachaStatus("Got: " .. tostring(fruitName))
+                        Rayfield:Notify({
+                            Title = "Gacha Roll",
+                            Content = "Got: " .. tostring(fruitName),
+                            Duration = 3
+                        })
+                        if not CFG.GachaAutoSpin then
+                            gachaRunning = false
+                            break
+                        end
+                    end
+                end
+            else
+                gachaLastResult = "Error: " .. tostring(err)
+                updateGachaStatus("Error: " .. tostring(err))
+                Rayfield:Notify({
+                    Title = "Gacha Error",
+                    Content = tostring(err),
+                    Duration = 4
+                })
+                gachaRunning = false
+                break
+            end
+
+            if (not CFG.GachaOnlyMythical) and (not CFG.GachaAutoSpin) then
+                gachaRunning = false
+                break
+            end
+
+            if gachaAttempts >= maxAttempts then
+                updateGachaStatus("Max attempts reached (" .. maxAttempts .. "). Stopped.")
+                Rayfield:Notify({
+                    Title = "Gacha",
+                    Content = "Max attempts reached (" .. maxAttempts .. "). Stopped.",
+                    Duration = 4
+                })
+                gachaRunning = false
+                break
+            end
+
+            task.wait(math.clamp(tonumber(CFG.GachaSpinDelay) or 1.0, 0.2, 10))
+        end
+
+        if not gachaRunning then
+            updateGachaStatus()
+        end
+    end)
+end
+
+GachaTab:CreateSection("Mythical Fruit Gacha (Cousin)")
+
+GachaStatus = GachaTab:CreateParagraph({
+    Title = "Gacha Status",
+    Content = "IDLE | Mode: OFF\nLast: none | Attempts: 0"
+})
+
+GachaTab:CreateToggle({
+    Name = "Only Mythical Mode (spin kare to mythical tak auto-reroll)",
+    CurrentValue = CFG.GachaOnlyMythical,
+    Callback = function(v)
+        CFG.GachaOnlyMythical = v
+        updateGachaStatus()
+    end
+})
+
+GachaTab:CreateToggle({
+    Name = "Auto Spin Loop",
+    CurrentValue = CFG.GachaAutoSpin,
+    Callback = function(v)
+        CFG.GachaAutoSpin = v
+        updateGachaStatus()
+        if v then
+            startGachaLoop(false)
+        else
+            if not CFG.GachaOnlyMythical then
+                stopGacha()
+            end
+        end
+    end
+})
+
+GachaTab:CreateSlider({
+    Name = "Spin Delay",
+    Range = {0.2, 10},
+    Increment = 0.1,
+    Suffix = "s",
+    CurrentValue = CFG.GachaSpinDelay,
+    Callback = function(v) CFG.GachaSpinDelay = v end
+})
+
+GachaTab:CreateSlider({
+    Name = "Max Attempts (safety)",
+    Range = {10, 1000},
+    Increment = 10,
+    Suffix = "",
+    CurrentValue = CFG.GachaMaxAttempts,
+    Callback = function(v) CFG.GachaMaxAttempts = v end
+})
+
+GachaTab:CreateInput({
+    Name = "Mythical List (comma separated)",
+    CurrentValue = table.concat(CFG.MythicalList, ","),
+    PlaceholderText = "Kitsune,Leopard,Dragon,Yeti,Gas,Dough,Spirit,Control,Venom,Shadow,Mammoth,T-Rex",
+    RemoveTextAfterFocusLost = true,
+    Callback = function(text)
+        local list = {}
+        for part in string.gmatch(tostring(text), "[^,]+") do
+            part = string.gsub(part, "^%s+", "")
+            part = string.gsub(part, "%s+$", "")
+            if #part > 0 then
+                table.insert(list, part)
+            end
+        end
+        if #list > 0 then
+            CFG.MythicalList = list
+            updateGachaStatus("Mythical list updated.")
+        end
+    end
+})
+
+GachaTab:CreateButton({
+    Name = "Spin Gacha Now (Cousin)",
+    Callback = function()
+        startGachaLoop(true)
+    end
+})
+
+GachaTab:CreateButton({
+    Name = "Stop Gacha",
+    Callback = function()
+        stopGacha()
+        Rayfield:Notify({
+            Title = "Gacha",
+            Content = "Stopped.",
+            Duration = 2
+        })
+    end
+})
+
+GachaTab:CreateParagraph({
+    Title = "Note",
+    Content = "Only Mythical Mode ON hone par har spin ke baad result check hota hai. Mythical nahi mila to script auto-reroll karegi jab tak mythical na mile (ya max attempts hit na ho). Isme har roll par in-game Beli cost lagti hai."
+})
+
+-- =========================
+-- MISC
+-- =========================
 MiscTab:CreateSection("Safety / Utility")
 
 MiscTab:CreateToggle({
@@ -512,6 +808,8 @@ MiscTab:CreateButton({
         CFG.AutoCombo = false
         CFG.Fly = false
         CFG.Noclip = false
+        CFG.GachaAutoSpin = false
+        stopGacha()
         for _, obj in pairs(getgenv()._P_ESPObjects or {}) do
             if obj and obj.Remove then pcall(function() obj:Remove() end) end
         end
@@ -1165,7 +1463,7 @@ end)
 
 Rayfield:Notify({
     Title = "P Bounty Hunter",
-    Content = "Loaded. Set target mode, toggle camlock (Q), tune prediction/smoothness.",
+    Content = "Loaded. PvP + Mythical Gacha ready.",
     Duration = 6
 })
 

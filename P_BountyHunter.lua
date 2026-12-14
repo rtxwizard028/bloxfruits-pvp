@@ -203,6 +203,16 @@ local Window = Rayfield:CreateWindow({
     Theme = "Amethyst"
 })
 
+function notify(title, content, duration)
+    pcall(function()
+        Rayfield:Notify({
+            Title = tostring(title),
+            Content = tostring(content),
+            Duration = duration or 3
+        })
+    end)
+end
+
 
 -- Akeno watermark (best-effort, executor-dependent)
 task.spawn(function()

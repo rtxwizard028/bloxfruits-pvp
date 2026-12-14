@@ -1,10 +1,10 @@
 --[[
-    P_BountyHunter.lua  (Akeno Hub)
+    P_BountyHunter.lua  (Wizard Script / Wizard Hub)
     Blox Fruits PvP / Bounty / Gacha / Auto Utility Hub
     Built for executor environments (loadstring + HttpGet + Drawing)
 
     Highlights:
-    - Akeno-themed Rayfield UI (Amethyst), mobile friendly
+    - Wizard/Akeno-themed Rayfield UI (Amethyst), mobile friendly, big Akeno image panel
     - Double-click target lock + hard camlock
     - Kill Mode / Pro Combo Cycle (Melee -> Sword -> Fruit)
     - Auto combo on hit / on lock
@@ -187,6 +187,19 @@ setDefault("AutoCollectGear", false)
 setDefault("AutoFullMoonHop", false)
 setDefault("AutoKitsuneIslandTP", false)
 setDefault("AutoCollectAzureEmber", false)
+setDefault("AutoFindPrehistoric", false)
+setDefault("AutoTeleportPrehistoric", true)
+setDefault("AutoFindKitsuneIsland", false)
+setDefault("AutoFindFrozenDimension", false)
+setDefault("AutoFarmChests", false)
+setDefault("AutoStoreFruits", true)
+setDefault("AntiAFK", true)
+setDefault("AutoRejoinOnKick", true)
+setDefault("KillAuraAll", false)
+setDefault("KillAuraRange", 60)
+setDefault("TargetAdminsToo", true)
+setDefault("NoCooldownHook", true)
+setDefault("AutoHaki", true)
 
 -- =========================
 -- UI
@@ -194,8 +207,8 @@ setDefault("AutoCollectAzureEmber", false)
 local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
 
 local Window = Rayfield:CreateWindow({
-    Name = "Akeno Hub | Blox Fruits",
-    LoadingTitle = "Akeno Hub",
+    Name = "Wizard Hub | Blox Fruits",
+    LoadingTitle = "Wizard Hub",
     LoadingSubtitle = "PvP / Bounty / Gacha / Auto",
     ConfigurationSaving = { Enabled = false },
     Discord = { Enabled = false, Invite = "", RememberJoins = false },
@@ -214,68 +227,169 @@ function notify(title, content, duration)
 end
 
 
--- Akeno watermark (best-effort, executor-dependent)
+-- Akeno image panel (big, no transparency)
 task.spawn(function()
     pcall(function()
         local coreGui = (gethui and gethui()) or game:GetService("CoreGui")
-        local existing = coreGui:FindFirstChild("AkenoWatermark")
+        local existing = coreGui:FindFirstChild("WizardAkenoImage")
         if existing then existing:Destroy() end
 
         local sg = Instance.new("ScreenGui")
-        sg.Name = "AkenoWatermark"
+        sg.Name = "WizardAkenoImage"
         sg.ResetOnSpawn = false
         sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        sg.IgnoreGuiInset = true
         sg.Parent = coreGui
 
-        local img = Instance.new("ImageLabel")
-        img.Name = "Akeno"
-        img.AnchorPoint = Vector2.new(1, 1)
-        img.Position = UDim2.new(1, -10, 1, -10)
-        img.Size = UDim2.new(0, 140, 0, 180)
-        img.BackgroundTransparency = 0.15
-        img.BackgroundColor3 = Color3.fromRGB(35, 18, 55)
-        img.BorderSizePixel = 0
-        img.ImageTransparency = 0.1
-        img.ZIndex = 5
-        img.Parent = sg
+        local frame = Instance.new("Frame")
+        frame.Name = "AkenoFrame"
+        frame.AnchorPoint = Vector2.new(0, 0.5)
+        frame.Position = UDim2.new(0, 15, 0.5, 0)
+        frame.Size = UDim2.new(0, 260, 0, 380)
+        frame.BackgroundColor3 = Color3.fromRGB(20, 10, 30)
+        frame.BackgroundTransparency = 0
+        frame.BorderSizePixel = 0
+        frame.ZIndex = 10
+        frame.Active = true
+        frame.Parent = sg
 
         local corner = Instance.new("UICorner")
-        corner.CornerRadius = UDim.new(0, 12)
-        corner.Parent = img
+        corner.CornerRadius = UDim.new(0, 14)
+        corner.Parent = frame
 
         local stroke = Instance.new("UIStroke")
-        stroke.Color = Color3.fromRGB(170, 90, 255)
-        stroke.Thickness = 2
-        stroke.Parent = img
+        stroke.Color = Color3.fromRGB(190, 90, 255)
+        stroke.Thickness = 2.5
+        stroke.Parent = frame
 
-        local label = Instance.new("TextLabel")
-        label.BackgroundTransparency = 1
-        label.Position = UDim2.new(0, 0, 1, -26)
-        label.Size = UDim2.new(1, 0, 0, 24)
-        label.Font = Enum.Font.GothamBold
-        label.Text = "Akeno Hub"
-        label.TextColor3 = Color3.fromRGB(210, 150, 255)
-        label.TextSize = 14
-        label.ZIndex = 6
-        label.Parent = img
+        local grad = Instance.new("UIGradient")
+        grad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 20, 110)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 10, 30))
+        })
+        grad.Rotation = 90
+        grad.Parent = frame
+
+        local title = Instance.new("TextLabel")
+        title.BackgroundTransparency = 1
+        title.Position = UDim2.new(0, 0, 0, 6)
+        title.Size = UDim2.new(1, 0, 0, 28)
+        title.Font = Enum.Font.GothamBlack
+        title.Text = "WIZARD HUB"
+        title.TextColor3 = Color3.fromRGB(225, 170, 255)
+        title.TextSize = 20
+        title.ZIndex = 12
+        title.Parent = frame
+
+        local subtitle = Instance.new("TextLabel")
+        subtitle.BackgroundTransparency = 1
+        subtitle.Position = UDim2.new(0, 0, 0, 30)
+        subtitle.Size = UDim2.new(1, 0, 0, 18)
+        subtitle.Font = Enum.Font.GothamBold
+        subtitle.Text = "Akeno Edition  |  Blox Fruits"
+        subtitle.TextColor3 = Color3.fromRGB(255, 120, 200)
+        subtitle.TextSize = 12
+        subtitle.ZIndex = 12
+        subtitle.Parent = frame
+
+        local img = Instance.new("ImageLabel")
+        img.Name = "AkenoImage"
+        img.AnchorPoint = Vector2.new(0.5, 0)
+        img.Position = UDim2.new(0.5, 0, 0, 52)
+        img.Size = UDim2.new(1, -16, 1, -92)
+        img.BackgroundColor3 = Color3.fromRGB(15, 8, 24)
+        img.BackgroundTransparency = 0
+        img.BorderSizePixel = 0
+        img.ImageTransparency = 0
+        img.ScaleType = Enum.ScaleType.Crop
+        img.ZIndex = 12
+        img.Parent = frame
+
+        local imgCorner = Instance.new("UICorner")
+        imgCorner.CornerRadius = UDim.new(0, 10)
+        imgCorner.Parent = img
+
+        local imgStroke = Instance.new("UIStroke")
+        imgStroke.Color = Color3.fromRGB(255, 120, 200)
+        imgStroke.Thickness = 1.5
+        imgStroke.Parent = img
+
+        local footer = Instance.new("TextLabel")
+        footer.BackgroundTransparency = 1
+        footer.Position = UDim2.new(0, 0, 1, -34)
+        footer.Size = UDim2.new(1, 0, 0, 28)
+        footer.Font = Enum.Font.GothamBold
+        footer.Text = "WIZARD SCRIPT  |  FULL AUTO"
+        footer.TextColor3 = Color3.fromRGB(210, 150, 255)
+        footer.TextSize = 12
+        footer.ZIndex = 12
+        footer.Parent = frame
+
+        -- Draggable
+        pcall(function()
+            local UIS = game:GetService("UserInputService")
+            local dragging, dragInput, dragStart, startPos
+            frame.InputBegan:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                    dragging = true
+                    dragStart = input.Position
+                    startPos = frame.Position
+                    input.Changed:Connect(function()
+                        if input.UserInputState == Enum.UserInputState.End then dragging = false end
+                    end)
+                end
+            end)
+            frame.InputChanged:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+                    dragInput = input
+                end
+            end)
+            UIS.InputChanged:Connect(function(input)
+                if input == dragInput and dragging then
+                    local delta = input.Position - dragStart
+                    frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+                end
+            end)
+        end)
 
         local okAsset = false
-        if writefile and getcustomasset and game and game.HttpGet then
-            local ok, data = pcall(function()
-                return game:HttpGet("https://cdn.myanimelist.net/images/characters/15/280709.jpg")
-            end)
-            if ok and type(data) == "string" and #data > 1000 then
-                pcall(function() writefile("akeno_hub.jpg", data) end)
-                local ok2, asset = pcall(function() return getcustomasset("akeno_hub.jpg") end)
-                if ok2 and type(asset) == "string" and asset ~= "" then
-                    img.Image = asset
-                    okAsset = true
+        local imageUrls = {
+            "https://cdn.myanimelist.net/images/characters/15/280709.jpg",
+            "https://w.wallhaven.cc/full/2k/wallhaven-2kzq5m.jpg",
+            "https://w.wallhaven.cc/full/w8/wallhaven-w8dmep.jpg",
+            "https://i.imgur.com/3ZQ3Z6N.jpeg"
+        }
+        if writefile and getcustomasset and (game and game.HttpGet) then
+            for i, url in ipairs(imageUrls) do
+                local ok, data = pcall(function()
+                    return game:HttpGet(url)
+                end)
+                if ok and type(data) == "string" and #data > 1000 then
+                    local fname = "wizard_akeno_" .. tostring(i) .. ".jpg"
+                    pcall(function() writefile(fname, data) end)
+                    local ok2, asset = pcall(function() return getcustomasset(fname) end)
+                    if ok2 and type(asset) == "string" and asset ~= "" then
+                        img.Image = asset
+                        okAsset = true
+                        break
+                    end
                 end
             end
         end
 
         if not okAsset then
             img.Image = ""
+            local fallback = Instance.new("TextLabel")
+            fallback.BackgroundTransparency = 1
+            fallback.Size = UDim2.new(1, -20, 1, -20)
+            fallback.Position = UDim2.new(0, 10, 0, 10)
+            fallback.Font = Enum.Font.GothamBold
+            fallback.TextWrapped = true
+            fallback.Text = "AKENO\nHIMEJIMA\n\nWIZARD HUB"
+            fallback.TextColor3 = Color3.fromRGB(235, 170, 255)
+            fallback.TextSize = 30
+            fallback.ZIndex = 13
+            fallback.Parent = img
         end
     end)
 end)
@@ -724,6 +838,38 @@ local function tpToKitsuneShrine()
     return false
 end
 
+local function findPrehistoricIsland()
+    return Workspace:FindFirstChild("PrehistoricIsland") or findIslandByName("PrehistoricIsland") or findIslandByName("Prehistoric Island") or findIslandByName("Prehistoric")
+end
+
+local function tpToPrehistoricIsland()
+    local ph = findPrehistoricIsland()
+    local cf = getModelCFrame(ph)
+    if cf then
+        instantTeleportTo(cf + Vector3.new(0, 80, 0))
+        return true
+    end
+    return false
+end
+
+local function findFrozenDimension()
+    return Workspace:FindFirstChild("FrozenDimension") or findIslandByName("FrozenDimension") or findIslandByName("Frozen Dimension")
+end
+
+local function tpToFrozenDimension()
+    local fd = findFrozenDimension()
+    local cf = getModelCFrame(fd)
+    if cf then
+        instantTeleportTo(cf + Vector3.new(0, 80, 0))
+        return true
+    end
+    return false
+end
+
+local function tpToMirageGear()
+    return collectMirageGear()
+end
+
 local function findFullMoon()
     local ok, phase = pcall(function()
         return Lighting:GetMoonPhase()
@@ -914,7 +1060,7 @@ local function tryBypassGachaCooldown()
     pcall(function()
         local plr = LocalPlayer
 
-        for _, name in ipairs({"CousinCooldown", "GachaCooldown", "FruitGachaCooldown", "Cousin", "Gacha", "CousinDealerCooldown", "BloxFruitGacha"}) do
+        for _, name in ipairs({"CousinCooldown", "GachaCooldown", "FruitGachaCooldown", "Cousin", "Gacha", "CousinDealerCooldown", "BloxFruitGacha", "CousinTimer", "GachaTimer", "RollCooldown", "BuyCooldown"}) do
             local v = plr:FindFirstChild(name, true)
             if v then
                 if v:IsA("BoolValue") then
@@ -927,29 +1073,42 @@ local function tryBypassGachaCooldown()
             end
         end
 
-        local data = plr:FindFirstChild("Data")
-        if data then
-            for _, v in ipairs(data:GetDescendants()) do
-                if v:IsA("NumberValue") or v:IsA("IntValue") then
-                    local n = string.lower(v.Name)
-                    if n:find("cousin", 1, true) or n:find("gacha", 1, true) or n:find("dealer", 1, true) then
-                        if n:find("cool", 1, true) or n:find("time", 1, true) or n:find("timer", 1, true) then
+        for _, containerName in ipairs({"Data", "PlayerData", "Stats", "leaderstats"}) do
+            local container = plr:FindFirstChild(containerName)
+            if container then
+                for _, v in ipairs(container:GetDescendants()) do
+                    if v:IsA("NumberValue") or v:IsA("IntValue") then
+                        local n = string.lower(v.Name)
+                        if (n:find("cousin", 1, true) or n:find("gacha", 1, true) or n:find("dealer", 1, true) or n:find("roll", 1, true) or n:find("spin", 1, true))
+                            and (n:find("cool", 1, true) or n:find("time", 1, true) or n:find("timer", 1, true) or n:find("last", 1, true) or n:find("tick", 1, true)) then
                             v.Value = 0
+                        end
+                    elseif v:IsA("BoolValue") then
+                        local n = string.lower(v.Name)
+                        if (n:find("cousin", 1, true) or n:find("gacha", 1, true) or n:find("roll", 1, true)) and n:find("cool", 1, true) then
+                            v.Value = false
                         end
                     end
                 end
             end
         end
 
-        local playerGui = plr:FindFirstChild("PlayerGui")
-        if playerGui then
-            for _, gui in ipairs(playerGui:GetDescendants()) do
-                if gui:IsA("TextLabel") or gui:IsA("TextButton") then
-                    local t = string.lower(gui.Text or "")
-                    if t:find("cooldown", 1, true) or t:find("next roll", 1, true) or t:find("next spin", 1, true) or t:find("come back", 1, true) or t:find("hours", 1, true) then
-                        if #t < 120 then
-                            pcall(function() gui.Text = "Ready" end)
-                            pcall(function() gui.Visible = false end)
+        -- also scan ReplicatedStorage/common GUI containers for local cooldown text/values
+        for _, root in ipairs({plr:FindFirstChild("PlayerGui"), plr:FindFirstChild("PlayerScripts"), ReplicatedStorage}) do
+            if root then
+                for _, gui in ipairs(root:GetDescendants()) do
+                    if gui:IsA("TextLabel") or gui:IsA("TextButton") then
+                        local t = string.lower(gui.Text or "")
+                        if t:find("cooldown", 1, true) or t:find("next roll", 1, true) or t:find("next spin", 1, true) or t:find("come back", 1, true) or t:find("hours", 1, true) or t:find("minutes", 1, true) then
+                            if #t < 160 then
+                                pcall(function() gui.Text = "Ready" end)
+                                pcall(function() gui.Visible = false end)
+                            end
+                        end
+                    elseif gui:IsA("NumberValue") or gui:IsA("IntValue") then
+                        local n = string.lower(gui.Name)
+                        if (n:find("cool", 1, true) or n:find("timer", 1, true)) and (n:find("cousin", 1, true) or n:find("gacha", 1, true) or n:find("roll", 1, true)) then
+                            gui.Value = 0
                         end
                     end
                 end
@@ -957,6 +1116,52 @@ local function tryBypassGachaCooldown()
         end
     end)
 end
+
+-- Best-effort namecall hook to strip cooldown responses (executor dependent)
+task.spawn(function()
+    pcall(function()
+        if not CFG.NoCooldownHook then return end
+        if not hookmetamethod or not getnamecallmethod then return end
+
+        local oldNamecall
+        oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+            local method = getnamecallmethod()
+            local args = {...}
+
+            if CFG.Enabled and CFG.GachaBypassCooldown and (method == "InvokeServer" or method == "FireServer") then
+                local selfName = tostring(self)
+                local isCousinRemote = (selfName == "CommF_" or selfName == "CommF") and typeof(args[1]) == "string" and string.lower(tostring(args[1])):find("cousin", 1, true)
+
+                if isCousinRemote then
+                    local ok, result = pcall(function()
+                        return oldNamecall(self, table.unpack(args))
+                    end)
+
+                    if ok then
+                        -- If server returns cooldown-like string, spoof as ready/continue
+                        if type(result) == "string" then
+                            local r = string.lower(result)
+                            if r:find("cooldown", 1, true) or r:find("wait", 1, true) or r:find("hour", 1, true) or r:find("minute", 1, true) or r:find("come back", 1, true) or r:find("time left", 1, true) then
+                                pcall(function() tryBypassGachaCooldown() end)
+                                local ok2, result2 = pcall(function()
+                                    return oldNamecall(self, table.unpack(args))
+                                end)
+                                if ok2 and result2 ~= nil then
+                                    return result2
+                                end
+                                return result
+                            end
+                        end
+                        return result
+                    end
+                    error(tostring(result))
+                end
+            end
+
+            return oldNamecall(self, ...)
+        end)
+    end)
+end)
 
 local function spinGachaOnce()
     local remotes = ReplicatedStorage:FindFirstChild("Remotes")
@@ -973,6 +1178,10 @@ local function spinGachaOnce()
         function() return commF:InvokeServer("Cousin", "Buy", true) end,
         function() return commF:InvokeServer("Cousin", "Buy", 1) end,
         function() return commF:InvokeServer("Cousin", "BuyFruit") end,
+        function() return commF:InvokeServer("Cousin", "Buy", "Random") end,
+        function() return commF:InvokeServer("Cousin", "Buy", false) end,
+        function() return commF:InvokeServer("Cousin", "Roll") end,
+        function() return commF:InvokeServer("Cousin", "Buy", game.Players.LocalPlayer) end,
     }
 
     local lastErr = nil
@@ -1196,7 +1405,7 @@ end
 -- =========================
 -- UI CONTROLS
 -- =========================
-MainTab:CreateSection("Akeno Hub / Target")
+MainTab:CreateSection("Wizard Hub / Target")
 
 MainTab:CreateToggle({
     Name = "Enable Script",
@@ -1566,6 +1775,35 @@ CombatTab:CreateSlider({
     Callback = function(v) CFG.DodgeBlinkDelay = v end
 })
 
+CombatTab:CreateSection("Kill Aura / Admin / Everyone")
+
+CombatTab:CreateToggle({
+    Name = "Kill Aura ALL (nearest players, dangerous)",
+    CurrentValue = CFG.KillAuraAll,
+    Callback = function(v) CFG.KillAuraAll = v end
+})
+
+CombatTab:CreateSlider({
+    Name = "Kill Aura Range",
+    Range = {10, 300},
+    Increment = 5,
+    Suffix = "studs",
+    CurrentValue = CFG.KillAuraRange,
+    Callback = function(v) CFG.KillAuraRange = v end
+})
+
+CombatTab:CreateToggle({
+    Name = "Target/Admins Too (ignore safe targeting limits)",
+    CurrentValue = CFG.TargetAdminsToo,
+    Callback = function(v) CFG.TargetAdminsToo = v end
+})
+
+CombatTab:CreateToggle({
+    Name = "Auto Teleport To Target (instant CFrame stick, inescapable)",
+    CurrentValue = CFG.AutoTeleportToTarget,
+    Callback = function(v) CFG.AutoTeleportToTarget = v end
+})
+
 -- =========================
 -- TELEPORT TAB
 -- =========================
@@ -1646,7 +1884,7 @@ TeleportTab:CreateButton({
 
 TeleportTab:CreateSection("Quick Islands (common names)")
 
-local islandNames = {"Mansion", "Cafe", "Middle Town", "Great Tree", "Temple of Time", "Hydra Island", "Tiki Outpost", "Haunted Castle", "Port Town", "Sea of Treats"}
+local islandNames = {"Mansion", "Cafe", "Middle Town", "Great Tree", "Temple of Time", "Hydra Island", "Tiki Outpost", "Haunted Castle", "Port Town", "Sea of Treats", "Prehistoric Island", "Mirage Island", "Kitsune Island", "Frozen Dimension", "Turtle", "Mammoth"}
 for _, name in ipairs(islandNames) do
     TeleportTab:CreateButton({
         Name = "Teleport: " .. name,
@@ -1738,6 +1976,63 @@ MirageTab:CreateButton({
     end
 })
 
+MirageTab:CreateSection("Prehistoric Island (PH) / Frozen / Kitsune")
+
+MirageTab:CreateToggle({
+    Name = "Auto Find Prehistoric Island PH (server hop)",
+    CurrentValue = CFG.AutoFindPrehistoric,
+    Callback = function(v)
+        CFG.AutoFindPrehistoric = v
+        if v then notify("PH", "Auto Find Prehistoric Island ON.", 4) end
+    end
+})
+
+MirageTab:CreateToggle({
+    Name = "Auto Teleport to PH (when found)",
+    CurrentValue = CFG.AutoTeleportPrehistoric,
+    Callback = function(v) CFG.AutoTeleportPrehistoric = v end
+})
+
+MirageTab:CreateButton({
+    Name = "Teleport to Prehistoric Island (instant)",
+    Callback = function()
+        if tpToPrehistoricIsland() then
+            notify("PH", "Prehistoric Island par teleport.", 3)
+        else
+            notify("PH", "Prehistoric Island nahi mila.", 3)
+        end
+    end
+})
+
+MirageTab:CreateToggle({
+    Name = "Auto Find Frozen Dimension (server hop)",
+    CurrentValue = CFG.AutoFindFrozenDimension,
+    Callback = function(v)
+        CFG.AutoFindFrozenDimension = v
+        if v then notify("Frozen", "Auto Find Frozen Dimension ON.", 4) end
+    end
+})
+
+MirageTab:CreateButton({
+    Name = "Teleport to Frozen Dimension (instant)",
+    Callback = function()
+        if tpToFrozenDimension() then
+            notify("Frozen", "Frozen Dimension par teleport.", 3)
+        else
+            notify("Frozen", "Frozen Dimension nahi mila.", 3)
+        end
+    end
+})
+
+MirageTab:CreateToggle({
+    Name = "Auto Find Kitsune Island (server hop)",
+    CurrentValue = CFG.AutoFindKitsuneIsland,
+    Callback = function(v)
+        CFG.AutoFindKitsuneIsland = v
+        if v then notify("Kitsune", "Auto Find Kitsune Island ON.", 4) end
+    end
+})
+
 MirageTab:CreateButton({
     Name = "Server Hop (queue script and hop)",
     Callback = function()
@@ -1747,8 +2042,8 @@ MirageTab:CreateButton({
 })
 
 MirageTab:CreateParagraph({
-    Title = "Mirage/Full Moon Note",
-    Content = "Full moon server hop = server join karke moon phase check, full moon nahi to next server hop. Mirage auto-find bhi same style se kaam karega. Instant teleport CFrame based hai (no flying tween)."
+    Title = "Auto Hunt Note",
+    Content = "PH / Mirage / Frozen / Kitsune / Full Moon auto-find = server check + hop loop. Milte hi instant CFrame TP. queue_on_teleport enabled so script reloads after hop."
 })
 
 -- =========================
@@ -1788,6 +2083,15 @@ GachaTab:CreateToggle({
     Callback = function(v)
         CFG.GachaBypassCooldown = v
         updateGachaStatus()
+    end
+})
+
+GachaTab:CreateToggle({
+    Name = "No Cooldown Hook (hookmetamethod best effort)",
+    CurrentValue = CFG.NoCooldownHook,
+    Callback = function(v)
+        CFG.NoCooldownHook = v
+        updateGachaStatus("Hook toggle changed (restart script if needed).")
     end
 })
 
@@ -2001,6 +2305,30 @@ MiscTab:CreateToggle({
 })
 
 MiscTab:CreateToggle({
+    Name = "Anti-AFK",
+    CurrentValue = CFG.AntiAFK,
+    Callback = function(v) CFG.AntiAFK = v end
+})
+
+MiscTab:CreateToggle({
+    Name = "Auto Rejoin On Kick/Disconnect (best effort)",
+    CurrentValue = CFG.AutoRejoinOnKick,
+    Callback = function(v) CFG.AutoRejoinOnKick = v end
+})
+
+MiscTab:CreateToggle({
+    Name = "Auto Farm Chests (instant TP loop)",
+    CurrentValue = CFG.AutoFarmChests,
+    Callback = function(v) CFG.AutoFarmChests = v end
+})
+
+MiscTab:CreateToggle({
+    Name = "Auto Store Fruits (inventory helper)",
+    CurrentValue = CFG.AutoStoreFruits,
+    Callback = function(v) CFG.AutoStoreFruits = v end
+})
+
+MiscTab:CreateToggle({
     Name = "Speed Override",
     CurrentValue = CFG.SpeedEnabled,
     Callback = function(v) CFG.SpeedEnabled = v end
@@ -2055,6 +2383,38 @@ MiscTab:CreateButton({
 })
 
 MiscTab:CreateButton({
+    Name = "Enable PVP (best effort)",
+    Callback = function()
+        pcall(function()
+            local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+            if remotes and remotes:FindFirstChild("CommF_") then
+                remotes.CommF_:InvokeServer("EnablePvp")
+            end
+        end)
+        notify("PVP", "PVP enable attempt sent.", 2)
+    end
+})
+
+MiscTab:CreateButton({
+    Name = "Redeem Codes (common, best effort)",
+    Callback = function()
+        task.spawn(function()
+            local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+            local commF = remotes and remotes:FindFirstChild("CommF_")
+            if not commF then return end
+            local codes = {"SUB2GAMERROBOT_EXP1","SUB2GAMERROBOT_RESET1","Sub2UncleKizaru","SUB2OFFICIALNOOBIE","Fudd10","BigNews","Fudd10_V2","Chandler","Bluxxy","JCWK","StarcodeHEO","MagicBUS","Sub2Fer999","Enyu_is_Pro","Starcodeheo","THEGREATACE","SUB2GAMERROBOT_EXP1","Sub2NoobMaster123","KittGaming","Axiore","TantaiGaming","StrawHatMaine","Sub2CaptainMaui","EARN_FRUITS","FIGHT4FRUIT","NOEXPLORE","NOOB2ADMIN","CODESLIDE","ADMINHACKED","ADMINDARES","fruitconcepts","krazydares","TRIPLEABUSE","SEATROLLING","24NOADMIN","REWARDFUN","NEWTROLL","KITT_RESET","Sub2Fer999","Enyu_is_Pro","JCWK","kittgaming"}
+            local n = 0
+            for _, code in ipairs(codes) do
+                local ok = pcall(function() commF:InvokeServer("RedeemCode", code) end)
+                if ok then n = n + 1 end
+                task.wait(0.2)
+            end
+            notify("Codes", "Redeem attempts: " .. tostring(n), 4)
+        end)
+    end
+})
+
+MiscTab:CreateButton({
     Name = "Destroy UI",
     Callback = function()
         CFG.Enabled = false
@@ -2071,11 +2431,22 @@ MiscTab:CreateButton({
         CFG.AutoBuyFruitSniper = false
         CFG.AutoFindMirage = false
         CFG.AutoFullMoonHop = false
+        CFG.AutoFindPrehistoric = false
+        CFG.AutoFindFrozenDimension = false
+        CFG.AutoFindKitsuneIsland = false
+        CFG.AutoFarmChests = false
+        CFG.KillAuraAll = false
+        CFG.AutoTeleportToTarget = false
         stopGacha()
         for _, obj in pairs(getgenv()._P_ESPObjects or {}) do
             if obj and obj.Remove then pcall(function() obj:Remove() end) end
         end
         getgenv()._P_ESPObjects = {}
+        pcall(function()
+            local coreGui = (gethui and gethui()) or game:GetService("CoreGui")
+            local wm = coreGui:FindFirstChild("WizardAkenoImage")
+            if wm then wm:Destroy() end
+        end)
         pcall(function() Rayfield:Destroy() end)
     end
 })
@@ -2392,6 +2763,46 @@ task.spawn(function()
 end)
 
 task.spawn(function()
+    while task.wait(2) do
+        if CFG.Enabled and CFG.AutoFindPrehistoric then
+            local ph = findPrehistoricIsland()
+            if ph then
+                notify("Prehistoric", "Prehistoric Island (PH) mil gaya!", 5)
+                if CFG.AutoTeleportPrehistoric then
+                    tpToPrehistoricIsland()
+                end
+                CFG.AutoFindPrehistoric = false
+            else
+                notify("Prehistoric", "PH nahi mila, server hop...", 2)
+                queueSelf()
+                task.wait(1)
+                serverHop()
+                task.wait(10)
+            end
+        end
+    end
+end)
+
+task.spawn(function()
+    while task.wait(2) do
+        if CFG.Enabled and CFG.AutoFindFrozenDimension then
+            local fd = findFrozenDimension()
+            if fd then
+                notify("Frozen Dimension", "Frozen Dimension mil gaya!", 5)
+                tpToFrozenDimension()
+                CFG.AutoFindFrozenDimension = false
+            else
+                notify("Frozen Dimension", "Frozen Dimension nahi mila, server hop...", 2)
+                queueSelf()
+                task.wait(1)
+                serverHop()
+                task.wait(10)
+            end
+        end
+    end
+end)
+
+task.spawn(function()
     while task.wait(3) do
         if CFG.Enabled and CFG.AutoKitsuneIslandTP then
             local kitsune = Workspace:FindFirstChild("KitsuneIsland") or findIslandByName("KitsuneIsland")
@@ -2399,6 +2810,25 @@ task.spawn(function()
                 tpToKitsuneIsland()
                 notify("Kitsune", "Kitsune Island TP done.", 3)
                 CFG.AutoKitsuneIslandTP = false
+            end
+        end
+    end
+end)
+
+task.spawn(function()
+    while task.wait(3) do
+        if CFG.Enabled and CFG.AutoFindKitsuneIsland then
+            local kitsune = Workspace:FindFirstChild("KitsuneIsland") or findIslandByName("KitsuneIsland")
+            if kitsune then
+                notify("Kitsune", "Kitsune Island mil gaya!", 5)
+                tpToKitsuneIsland()
+                CFG.AutoFindKitsuneIsland = false
+            else
+                notify("Kitsune", "Kitsune Island nahi mila, server hop...", 2)
+                queueSelf()
+                task.wait(1)
+                serverHop()
+                task.wait(10)
             end
         end
     end
@@ -2416,6 +2846,111 @@ task.spawn(function()
     while task.wait(2) do
         if CFG.Enabled and CFG.AutoCollectGear then
             collectMirageGear()
+        end
+    end
+end)
+
+-- =========================
+-- ANTI-AFK / AUTO REJOIN / CHEST FARM
+-- =========================
+task.spawn(function()
+    pcall(function()
+        LocalPlayer.Idled:Connect(function()
+            if CFG.AntiAFK then
+                VirtualUser:Button2Down(Vector2.new(0,0), Workspace.CurrentCamera.CFrame)
+                task.wait(0.1)
+                VirtualUser:Button2Up(Vector2.new(0,0), Workspace.CurrentCamera.CFrame)
+            end
+        end)
+    end)
+end)
+
+task.spawn(function()
+    pcall(function()
+        if not CFG.AutoRejoinOnKick then return end
+        local gui = game:GetService("CoreGui"):FindFirstChild("RobloxPromptGui")
+        if gui then
+            gui.DescendantAdded:Connect(function()
+                if CFG.AutoRejoinOnKick then
+                    task.wait(1)
+                    queueSelf()
+                    TeleportService:Teleport(game.PlaceId, LocalPlayer)
+                end
+            end)
+        end
+    end)
+end)
+
+task.spawn(function()
+    while task.wait(1.5) do
+        if CFG.Enabled and CFG.AutoFarmChests then
+            pcall(function()
+                local hrp = getHRP()
+                if not hrp then return end
+                for _, v in ipairs(Workspace:GetDescendants()) do
+                    if not (CFG.Enabled and CFG.AutoFarmChests) then break end
+                    local n = string.lower(v.Name or "")
+                    if n:find("chest", 1, true) and v:IsA("BasePart") then
+                        if v:FindFirstChild("TouchInterest") or v.Parent:FindFirstChild("TouchInterest") then
+                            hrp.CFrame = v.CFrame + Vector3.new(0, 3, 0)
+                            task.wait(0.2)
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- Kill Aura All (dangerous): attacks any nearby player, even admins
+task.spawn(function()
+    while task.wait(0.05) do
+        if CFG.Enabled and CFG.KillAuraAll then
+            pcall(function()
+                local myHRP = getHRP()
+                if not myHRP then return end
+                for _, plr in ipairs(Players:GetPlayers()) do
+                    if plr ~= LocalPlayer and isAlive(plr) then
+                        local hrp = getHRP(plr)
+                        local hum = getHum(plr)
+                        if hrp and hum and hum.Health > 0 then
+                            local dist = (myHRP.Position - hrp.Position).Magnitude
+                            if dist <= (tonumber(CFG.KillAuraRange) or 60) then
+                                CurrentTarget = plr
+                                myHRP.CFrame = hrp.CFrame * CFrame.new(0, 0, 3)
+                                mouseClick()
+                                pcall(function() runProCombo(plr) end)
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- Auto store fruits
+task.spawn(function()
+    while task.wait(2) do
+        if CFG.Enabled and CFG.AutoStoreFruits then
+            pcall(function()
+                local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                local commF = remotes and remotes:FindFirstChild("CommF_")
+                if not commF then return end
+                local backpack = LocalPlayer:FindFirstChild("Backpack")
+                if not backpack then return end
+                for _, tool in ipairs(backpack:GetChildren()) do
+                    if tool:IsA("Tool") then
+                        local tip = string.lower(tool.ToolTip or "")
+                        local n = string.lower(tool.Name or "")
+                        if tip:find("blox fruit", 1, true) or n:find("fruit", 1, true) then
+                            pcall(function()
+                                commF:InvokeServer("StoreFruit", tool:GetAttribute("OriginalName") or tool.Name, tool)
+                            end)
+                        end
+                    end
+                end
+            end)
         end
     end
 end)
@@ -2584,7 +3119,11 @@ RunService.RenderStepped:Connect(function()
     if myHRP and CurrentTarget and isAlive(CurrentTarget) and not safeModeActive and not CFG.Fly then
         local targetHRP = getHRP(CurrentTarget)
         if targetHRP then
-            if CFG.AutoDodge then
+            if CFG.AutoTeleportToTarget then
+                pcall(function()
+                    myHRP.CFrame = targetHRP.CFrame * CFrame.new(0, 0, 2)
+                end)
+            elseif CFG.AutoDodge then
                 local mode = CFG.DodgeMode or "Orbit"
                 if mode == "RandomBlink" then
                     if tick() - lastDodgeBlink >= (tonumber(CFG.DodgeBlinkDelay) or 0.10) then
@@ -2687,5 +3226,5 @@ LocalPlayer.CharacterAdded:Connect(function(char)
     end
 end)
 
-notify("Akeno Hub", "Loaded. Double-click target, Q camlock, R kill mode, T combo burst.", 6)
-print("[Akeno Hub] Loaded.")
+notify("Wizard Hub", "Loaded. Double-click lock, Q camlock, R kill mode, T combo. PH/Mirage/Kitsune hop ready.", 7)
+print("[Wizard Hub / Wizard Script] Loaded.")

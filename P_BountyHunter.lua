@@ -1,5 +1,5 @@
 --[[
-    P_BountyHunter.lua  (Wizard Script / Wizard Hub)
+    P_BountyHunter.lua  (High School DxD Hub)
     Blox Fruits PvP / Bounty / Gacha / Auto Utility Hub
     Built for executor environments (loadstring + HttpGet + Drawing)
 
@@ -108,7 +108,7 @@ setDefault("ShowFOV", true)
 setDefault("HardLock", true) -- ignores FOV when locked target exists
 
 -- ESP
-setDefault("ESP", true)
+setDefault("ESP", false)
 setDefault("ESPNames", true)
 setDefault("ESPHealth", true)
 setDefault("ESPDistance", true)
@@ -116,16 +116,16 @@ setDefault("ESPBounty", true)
 setDefault("ESPMaxDistance", 15000)
 
 -- Combat
-setDefault("AutoBuso", true)
+setDefault("AutoBuso", false)
 setDefault("AutoKen", false)
-setDefault("AutoClick", true)
-setDefault("AutoClickDelay", 0.03)
+setDefault("AutoClick", false)
+setDefault("AutoClickDelay", 0.08)
 
 setDefault("KillMode", false)
 setDefault("KillModeKey", "R")
 setDefault("AutoFullCombo", false)
-setDefault("AutoComboOnHit", true)
-setDefault("AutoComboOnLock", true)
+setDefault("AutoComboOnHit", false)
+setDefault("AutoComboOnLock", false)
 setDefault("FullComboKey", "T")
 setDefault("FullComboKeys", {"Z", "X", "C", "V", "F"})
 setDefault("MeleeComboKeys", {"Z", "X", "C"})
@@ -136,13 +136,13 @@ setDefault("FullComboDelay", 0.08)
 setDefault("AimLockOnCombo", true)
 setDefault("AutoEquipWeapon", true)
 setDefault("WeaponType", "Melee")
-setDefault("AttackAura", true)
+setDefault("AttackAura", false)
 setDefault("AttackAuraRange", 80)
-setDefault("FastAttack", true)
-setDefault("NoAttackCooldown", true)
+setDefault("FastAttack", false)
+setDefault("NoAttackCooldown", false)
 
 -- Movement / stick / dodge
-setDefault("StickToTarget", true)
+setDefault("StickToTarget", false)
 setDefault("StickMode", "Behind") -- Behind, Above, Under, Front, Orbit
 setDefault("StickDistance", 4)
 setDefault("StickHeight", 0)
@@ -154,7 +154,7 @@ setDefault("DodgeMode", "Orbit") -- Orbit, RandomBlink, Up
 setDefault("DodgeDistance", 12)
 setDefault("DodgeBlinkDelay", 0.10)
 
-setDefault("SafeMode", true)
+setDefault("SafeMode", false)
 setDefault("SafeHealthPercent", 30)
 setDefault("SafeHeight", 1500)
 setDefault("SafeTweenSpeed", 160)
@@ -163,7 +163,7 @@ setDefault("SpeedEnabled", false)
 setDefault("WalkSpeed", 180)
 setDefault("JumpEnabled", false)
 setDefault("JumpPower", 180)
-setDefault("Noclip", true)
+setDefault("Noclip", false)
 setDefault("Fly", false)
 setDefault("FlySpeed", 220)
 
@@ -178,28 +178,31 @@ setDefault("MythicalList", {"Kitsune", "Dragon", "Dragon-East", "Dragon-West"})
 
 setDefault("AutoBuyFruitSniper", false)
 setDefault("FruitSniperList", {"Kitsune-Kitsune", "Dragon-Dragon"})
-setDefault("AutoStoreFruit", true)
+setDefault("AutoStoreFruit", false)
+setDefault("AutoStoreFruits", false)
 
 -- Auto utilities
 setDefault("AutoFindMirage", false)
-setDefault("AutoTeleportMirage", true)
+setDefault("AutoTeleportMirage", false)
 setDefault("AutoCollectGear", false)
 setDefault("AutoFullMoonHop", false)
 setDefault("AutoKitsuneIslandTP", false)
 setDefault("AutoCollectAzureEmber", false)
 setDefault("AutoFindPrehistoric", false)
-setDefault("AutoTeleportPrehistoric", true)
+setDefault("AutoTeleportPrehistoric", false)
+setDefault("AutoPrehistoricPressure", false)
+setDefault("AutoKillLavaGolem", false)
 setDefault("AutoFindKitsuneIsland", false)
 setDefault("AutoFindFrozenDimension", false)
 setDefault("AutoFarmChests", false)
-setDefault("AutoStoreFruits", true)
-setDefault("AntiAFK", true)
-setDefault("AutoRejoinOnKick", true)
+setDefault("AntiAFK", false)
+setDefault("AutoRejoinOnKick", false)
 setDefault("KillAuraAll", false)
 setDefault("KillAuraRange", 60)
 setDefault("TargetAdminsToo", true)
 setDefault("NoCooldownHook", true)
-setDefault("AutoHaki", true)
+setDefault("AutoHaki", false)
+setDefault("AutoTeleportToTarget", false)
 
 -- =========================
 -- UI
@@ -207,9 +210,9 @@ setDefault("AutoHaki", true)
 local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
 
 local Window = Rayfield:CreateWindow({
-    Name = "Wizard Hub | Blox Fruits",
-    LoadingTitle = "Wizard Hub",
-    LoadingSubtitle = "PvP / Bounty / Gacha / Auto",
+    Name = "High School DxD Hub | Blox Fruits",
+    LoadingTitle = "High School DxD Hub",
+    LoadingSubtitle = "Blox Fruits | Clean Auto | Lag Free",
     ConfigurationSaving = { Enabled = false },
     Discord = { Enabled = false, Invite = "", RememberJoins = false },
     KeySystem = false,
@@ -244,8 +247,8 @@ task.spawn(function()
         local frame = Instance.new("Frame")
         frame.Name = "AkenoFrame"
         frame.AnchorPoint = Vector2.new(0, 0.5)
-        frame.Position = UDim2.new(0, 15, 0.5, 0)
-        frame.Size = UDim2.new(0, 260, 0, 380)
+        frame.Position = UDim2.new(0, 10, 0.55, 0)
+        frame.Size = UDim2.new(0, 170, 0, 250)
         frame.BackgroundColor3 = Color3.fromRGB(20, 10, 30)
         frame.BackgroundTransparency = 0
         frame.BorderSizePixel = 0
@@ -273,30 +276,30 @@ task.spawn(function()
         local title = Instance.new("TextLabel")
         title.BackgroundTransparency = 1
         title.Position = UDim2.new(0, 0, 0, 6)
-        title.Size = UDim2.new(1, 0, 0, 28)
+        title.Size = UDim2.new(1, 0, 0, 22)
         title.Font = Enum.Font.GothamBlack
-        title.Text = "WIZARD HUB"
+        title.Text = "HIGH SCHOOL DXD HUB"
         title.TextColor3 = Color3.fromRGB(225, 170, 255)
-        title.TextSize = 20
+        title.TextSize = 13
         title.ZIndex = 12
         title.Parent = frame
 
         local subtitle = Instance.new("TextLabel")
         subtitle.BackgroundTransparency = 1
-        subtitle.Position = UDim2.new(0, 0, 0, 30)
-        subtitle.Size = UDim2.new(1, 0, 0, 18)
+        subtitle.Position = UDim2.new(0, 0, 0, 24)
+        subtitle.Size = UDim2.new(1, 0, 0, 14)
         subtitle.Font = Enum.Font.GothamBold
-        subtitle.Text = "Akeno Edition  |  Blox Fruits"
+        subtitle.Text = "Akeno Edition"
         subtitle.TextColor3 = Color3.fromRGB(255, 120, 200)
-        subtitle.TextSize = 12
+        subtitle.TextSize = 10
         subtitle.ZIndex = 12
         subtitle.Parent = frame
 
         local img = Instance.new("ImageLabel")
         img.Name = "AkenoImage"
         img.AnchorPoint = Vector2.new(0.5, 0)
-        img.Position = UDim2.new(0.5, 0, 0, 52)
-        img.Size = UDim2.new(1, -16, 1, -92)
+        img.Position = UDim2.new(0.5, 0, 0, 42)
+        img.Size = UDim2.new(1, -14, 1, -72)
         img.BackgroundColor3 = Color3.fromRGB(15, 8, 24)
         img.BackgroundTransparency = 0
         img.BorderSizePixel = 0
@@ -316,12 +319,12 @@ task.spawn(function()
 
         local footer = Instance.new("TextLabel")
         footer.BackgroundTransparency = 1
-        footer.Position = UDim2.new(0, 0, 1, -34)
-        footer.Size = UDim2.new(1, 0, 0, 28)
+        footer.Position = UDim2.new(0, 0, 1, -24)
+        footer.Size = UDim2.new(1, 0, 0, 20)
         footer.Font = Enum.Font.GothamBold
-        footer.Text = "WIZARD SCRIPT  |  FULL AUTO"
+        footer.Text = "Blox Fruits | Akeno"
         footer.TextColor3 = Color3.fromRGB(210, 150, 255)
-        footer.TextSize = 12
+        footer.TextSize = 10
         footer.ZIndex = 12
         footer.Parent = frame
 
@@ -868,6 +871,57 @@ end
 
 local function tpToMirageGear()
     return collectMirageGear()
+end
+
+local function findEnemyByName(namePart)
+    local needle = string.lower(tostring(namePart or ""))
+    local enemies = Workspace:FindFirstChild("Enemies")
+    if enemies then
+        for _, mob in ipairs(enemies:GetChildren()) do
+            local n = string.lower(mob.Name or "")
+            if n:find(needle, 1, true) then
+                local hum = mob:FindFirstChildOfClass("Humanoid")
+                local hrp = mob:FindFirstChild("HumanoidRootPart")
+                if hum and hrp and hum.Health > 0 then
+                    return mob, hum, hrp
+                end
+            end
+        end
+    end
+    -- fallback: search workspace
+    for _, mob in ipairs(Workspace:GetDescendants()) do
+        if mob:IsA("Model") then
+            local n = string.lower(mob.Name or "")
+            if n:find(needle, 1, true) then
+                local hum = mob:FindFirstChildOfClass("Humanoid")
+                local hrp = mob:FindFirstChild("HumanoidRootPart")
+                if hum and hrp and hum.Health > 0 then
+                    return mob, hum, hrp
+                end
+            end
+        end
+    end
+    return nil
+end
+
+local function bringMobsTo(mobHRP, namePart)
+    pcall(function()
+        local enemies = Workspace:FindFirstChild("Enemies")
+        if not enemies then return end
+        local needle = string.lower(tostring(namePart or ""))
+        for _, mob in ipairs(enemies:GetChildren()) do
+            if string.lower(mob.Name or ""):find(needle, 1, true) then
+                local hrp = mob:FindFirstChild("HumanoidRootPart")
+                local hum = mob:FindFirstChildOfClass("Humanoid")
+                if hrp and hum and hum.Health > 0 then
+                    hrp.CFrame = mobHRP.CFrame
+                    hrp.CanCollide = false
+                    pcall(function() hum.WalkSpeed = 0 end)
+                    pcall(function() hum.JumpPower = 0 end)
+                end
+            end
+        end
+    end)
 end
 
 local function findFullMoon()
@@ -1993,6 +2047,40 @@ MirageTab:CreateToggle({
     Callback = function(v) CFG.AutoTeleportPrehistoric = v end
 })
 
+MirageTab:CreateToggle({
+    Name = "Auto Prehistoric Pressure Control (best effort)",
+    CurrentValue = CFG.AutoPrehistoricPressure,
+    Callback = function(v) CFG.AutoPrehistoricPressure = v end
+})
+
+MirageTab:CreateToggle({
+    Name = "Auto Kill Lava Golem (PH)",
+    CurrentValue = CFG.AutoKillLavaGolem,
+    Callback = function(v) CFG.AutoKillLavaGolem = v end
+})
+
+MirageTab:CreateButton({
+    Name = "Start Auto PH Mode (TP + Pressure + Lava Golem)",
+    Callback = function()
+        CFG.AutoTeleportPrehistoric = true
+        CFG.AutoPrehistoricPressure = true
+        CFG.AutoKillLavaGolem = true
+        local ok = tpToPrehistoricIsland()
+        notify("PH", ok and "Auto PH mode ON + TP done." or "Auto PH mode ON (PH island abhi nahi mili).", 4)
+    end
+})
+
+MirageTab:CreateButton({
+    Name = "Stop Auto PH Mode",
+    Callback = function()
+        CFG.AutoFindPrehistoric = false
+        CFG.AutoTeleportPrehistoric = false
+        CFG.AutoPrehistoricPressure = false
+        CFG.AutoKillLavaGolem = false
+        notify("PH", "Auto PH mode OFF.", 3)
+    end
+})
+
 MirageTab:CreateButton({
     Name = "Teleport to Prehistoric Island (instant)",
     Callback = function()
@@ -2270,6 +2358,17 @@ VisualTab:CreateSlider({
     Suffix = "studs",
     CurrentValue = CFG.ESPMaxDistance,
     Callback = function(v) CFG.ESPMaxDistance = v end
+})
+
+VisualTab:CreateButton({
+    Name = "Toggle Akeno Panel (Show/Hide)",
+    Callback = function()
+        pcall(function()
+            local coreGui = (gethui and gethui()) or game:GetService("CoreGui")
+            local wm = coreGui:FindFirstChild("WizardAkenoImage")
+            if wm then wm.Enabled = not wm.Enabled end
+        end)
+    end
 })
 
 -- =========================
@@ -2713,8 +2812,8 @@ task.spawn(function()
 end)
 
 task.spawn(function()
-    while task.wait(0.5) do
-        if CFG.Enabled and CFG.GachaBypassCooldown then
+    while task.wait(1) do
+        if CFG.Enabled and CFG.GachaBypassCooldown and gachaRunning then
             tryBypassGachaCooldown()
         end
     end
@@ -2798,6 +2897,57 @@ task.spawn(function()
                 serverHop()
                 task.wait(10)
             end
+        end
+    end
+end)
+
+-- Auto Prehistoric Island: pressure control + Lava Golem kill
+task.spawn(function()
+    while task.wait(0.25) do
+        if CFG.Enabled and (CFG.AutoPrehistoricPressure or CFG.AutoKillLavaGolem) then
+            pcall(function()
+                local myHRP = getHRP()
+                if not myHRP then return end
+
+                -- Auto kill Lava Golem
+                if CFG.AutoKillLavaGolem then
+                    local mob, hum, hrp = findEnemyByName("Lava Golem")
+                    if not mob then mob, hum, hrp = findEnemyByName("LavaGolem") end
+                    if mob and hum and hrp and hum.Health > 0 then
+                        equipWeaponType(CFG.WeaponType or "Melee")
+                        pcall(function() myHRP.CFrame = hrp.CFrame * CFrame.new(0, 0, 6) end)
+                        mouseClick()
+                        bringMobsTo(hrp, "Lava")
+                        if CFG.AutoFullCombo or CFG.KillMode then
+                            runProCombo(nil)
+                        end
+                    end
+                end
+
+                -- Pressure control (best effort): touch/interact pressure plates / relics
+                if CFG.AutoPrehistoricPressure then
+                    local ph = findPrehistoricIsland()
+                    local root = ph or Workspace
+                    local did = false
+                    for _, v in ipairs(root:GetDescendants()) do
+                        if not (CFG.Enabled and CFG.AutoPrehistoricPressure) then break end
+                        local n = string.lower(v.Name or "")
+                        if n:find("pressure", 1, true) or n:find("plate", 1, true) or n:find("totem", 1, true) or n:find("volcano", 1, true) then
+                            local part = nil
+                            if v:IsA("BasePart") then part = v end
+                            if not part and v:IsA("Model") then part = v:FindFirstChildWhichIsA("BasePart", true) end
+                            if part then
+                                pcall(function() myHRP.CFrame = part.CFrame + Vector3.new(0, 3, 0) end)
+                                task.wait(0.25)
+                                did = true
+                            end
+                        end
+                        if did then break end
+                    end
+                end
+            end)
+        else
+            task.wait(0.5)
         end
     end
 end)
@@ -2904,12 +3054,13 @@ end)
 
 -- Kill Aura All (dangerous): attacks any nearby player, even admins
 task.spawn(function()
-    while task.wait(0.05) do
+    while task.wait(0.15) do
         if CFG.Enabled and CFG.KillAuraAll then
             pcall(function()
                 local myHRP = getHRP()
                 if not myHRP then return end
                 for _, plr in ipairs(Players:GetPlayers()) do
+                    if not (CFG.Enabled and CFG.KillAuraAll) then break end
                     if plr ~= LocalPlayer and isAlive(plr) then
                         local hrp = getHRP(plr)
                         local hum = getHum(plr)
@@ -2917,14 +3068,18 @@ task.spawn(function()
                             local dist = (myHRP.Position - hrp.Position).Magnitude
                             if dist <= (tonumber(CFG.KillAuraRange) or 60) then
                                 CurrentTarget = plr
-                                myHRP.CFrame = hrp.CFrame * CFrame.new(0, 0, 3)
+                                pcall(function() myHRP.CFrame = hrp.CFrame * CFrame.new(0, 0, 3) end)
                                 mouseClick()
-                                pcall(function() runProCombo(plr) end)
+                                if CFG.AutoFullCombo or CFG.KillMode then
+                                    pcall(function() runProCombo(plr) end)
+                                end
                             end
                         end
                     end
                 end
             end)
+        else
+            task.wait(0.35)
         end
     end
 end)
@@ -3011,11 +3166,16 @@ UserInputService.InputBegan:Connect(function(input, gpe)
 end)
 
 -- =========================
--- MAIN RENDER LOOP
+-- MAIN RENDER LOOP (throttled for low lag)
 -- =========================
+local _lastTargetScan = 0
+local _lastStatusUpdate = 0
+local _lastESPUpdate = 0
+
 RunService.RenderStepped:Connect(function()
     local cam = Workspace.CurrentCamera
     Camera = cam
+    local now = tick()
 
     if FOVCircle then
         FOVCircle.Visible = CFG.ShowFOV and CFG.Camlock and CFG.Enabled
@@ -3026,42 +3186,55 @@ RunService.RenderStepped:Connect(function()
 
     if not CFG.Enabled then
         CurrentTarget = nil
-        pcall(function() TargetStatus:Set({Title = "Current Target", Content = "script disabled"}) end)
-        for plr, _ in pairs(getgenv()._P_ESPObjects) do
-            hideESP(plr)
+        if now - _lastStatusUpdate > 0.5 then
+            _lastStatusUpdate = now
+            pcall(function() TargetStatus:Set({Title = "Current Target", Content = "script disabled"}) end)
+        end
+        if now - _lastESPUpdate > 0.5 then
+            _lastESPUpdate = now
+            for plr, _ in pairs(getgenv()._P_ESPObjects) do
+                hideESP(plr)
+            end
         end
         return
     end
 
-    local newTarget = getTarget()
-    if newTarget then
-        CurrentTarget = newTarget
-    elseif not (CFG.TargetMode == "Manual" and CurrentTarget and isAlive(CurrentTarget)) then
-        CurrentTarget = nil
+    -- Throttled target scan (10x/sec)
+    if now - _lastTargetScan > 0.10 then
+        _lastTargetScan = now
+        local newTarget = getTarget()
+        if newTarget then
+            CurrentTarget = newTarget
+        elseif not (CFG.TargetMode == "Manual" and CurrentTarget and isAlive(CurrentTarget)) then
+            CurrentTarget = nil
+        end
     end
 
-    -- Target status
-    if CurrentTarget and isAlive(CurrentTarget) then
-        local hrp = getHRP(CurrentTarget)
-        local myHRP = getHRP(LocalPlayer)
-        local dist = (myHRP and hrp) and math.floor((myHRP.Position - hrp.Position).Magnitude) or 0
-        local hum = getHum(CurrentTarget)
-        local hp = hum and math.floor(hum.Health) or 0
-        local maxHp = hum and math.floor(hum.MaxHealth) or 0
-        local bounty = getBounty(CurrentTarget)
-        pcall(function()
-            TargetStatus:Set({
-                Title = "Current Target",
-                Content = string.format(
-                    "%s (@%s)\nHP: %s/%s | Dist: %s | Bounty: %s",
-                    CurrentTarget.DisplayName,
-                    CurrentTarget.Name,
-                    hp, maxHp, dist, bounty
-                )
-            })
-        end)
-    else
-        pcall(function() TargetStatus:Set({Title = "Current Target", Content = "none"}) end)
+    -- Target status (4x/sec)
+    if now - _lastStatusUpdate > 0.25 then
+        _lastStatusUpdate = now
+        if CurrentTarget and isAlive(CurrentTarget) then
+            local hrp = getHRP(CurrentTarget)
+            local myHRP = getHRP(LocalPlayer)
+            local dist = (myHRP and hrp) and math.floor((myHRP.Position - hrp.Position).Magnitude) or 0
+            local hum = getHum(CurrentTarget)
+            local hp = hum and math.floor(hum.Health) or 0
+            local maxHp = hum and math.floor(hum.MaxHealth) or 0
+            local bounty = getBounty(CurrentTarget)
+            pcall(function()
+                TargetStatus:Set({
+                    Title = "Current Target",
+                    Content = string.format(
+                        "%s (@%s)\nHP: %s/%s | Dist: %s | Bounty: %s",
+                        CurrentTarget.DisplayName,
+                        CurrentTarget.Name,
+                        hp, maxHp, dist, bounty
+                    )
+                })
+            end)
+        else
+            pcall(function() TargetStatus:Set({Title = "Current Target", Content = "none"}) end)
+        end
     end
 
     -- Safe mode
@@ -3085,7 +3258,7 @@ RunService.RenderStepped:Connect(function()
     tryAutoBuso()
     tryAutoKen()
 
-    -- Camlock
+    -- Camlock (every frame when active for smoothness)
     if CFG.Camlock and CurrentTarget then
         local predicted = getPredictedPosition(CurrentTarget)
         if predicted then
@@ -3145,59 +3318,62 @@ RunService.RenderStepped:Connect(function()
         end
     end
 
-    -- ESP
-    for _, plr in ipairs(Players:GetPlayers()) do
-        if plr == LocalPlayer then
-            removeESPForPlayer(plr)
-        else
-            local espObj = ensureESP(plr)
-            local show = false
+    -- ESP (throttled 6x/sec to reduce lag)
+    if now - _lastESPUpdate > 0.16 then
+        _lastESPUpdate = now
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr == LocalPlayer then
+                removeESPForPlayer(plr)
+            else
+                local espObj = ensureESP(plr)
+                local show = false
 
-            if CFG.ESP and espObj and espObj.Text then
-                local hrp = getHRP(plr)
-                local hum = getHum(plr)
-                local myHRP2 = getHRP(LocalPlayer)
+                if CFG.ESP and espObj and espObj.Text then
+                    local hrp = getHRP(plr)
+                    local hum = getHum(plr)
+                    local myHRP2 = getHRP(LocalPlayer)
 
-                if hrp and hum and hum.Health > 0 and myHRP2 then
-                    local dist = (myHRP2.Position - hrp.Position).Magnitude
-                    local sameTeam = CFG.TeamCheck and LocalPlayer.Team and plr.Team and (LocalPlayer.Team == plr.Team)
+                    if hrp and hum and hum.Health > 0 and myHRP2 then
+                        local dist = (myHRP2.Position - hrp.Position).Magnitude
+                        local sameTeam = CFG.TeamCheck and LocalPlayer.Team and plr.Team and (LocalPlayer.Team == plr.Team)
 
-                    if dist <= (tonumber(CFG.ESPMaxDistance) or 15000) and not sameTeam then
-                        local pos, onScreen = worldPointToScreen(hrp.Position + Vector3.new(0, 2.5, 0))
-                        if onScreen then
-                            local parts = {}
+                        if dist <= (tonumber(CFG.ESPMaxDistance) or 15000) and not sameTeam then
+                            local pos, onScreen = worldPointToScreen(hrp.Position + Vector3.new(0, 2.5, 0))
+                            if onScreen then
+                                local parts = {}
 
-                            if CFG.ESPNames then
-                                table.insert(parts, plr.DisplayName .. " (@" .. plr.Name .. ")")
+                                if CFG.ESPNames then
+                                    table.insert(parts, plr.DisplayName .. " (@" .. plr.Name .. ")")
+                                end
+                                if CFG.ESPHealth then
+                                    table.insert(parts, "HP: " .. math.floor(hum.Health) .. "/" .. math.floor(hum.MaxHealth))
+                                end
+                                if CFG.ESPDistance then
+                                    table.insert(parts, "Dist: " .. math.floor(dist))
+                                end
+                                if CFG.ESPBounty then
+                                    table.insert(parts, "Bounty: " .. tostring(getBounty(plr)))
+                                end
+
+                                espObj.Text.Text = table.concat(parts, " | ")
+                                espObj.Text.Position = pos
+                                espObj.Text.Visible = (#parts > 0)
+
+                                if CurrentTarget == plr then
+                                    espObj.Text.Color = Color3.fromRGB(255, 100, 220)
+                                else
+                                    espObj.Text.Color = Color3.fromRGB(255, 255, 255)
+                                end
+
+                                show = true
                             end
-                            if CFG.ESPHealth then
-                                table.insert(parts, "HP: " .. math.floor(hum.Health) .. "/" .. math.floor(hum.MaxHealth))
-                            end
-                            if CFG.ESPDistance then
-                                table.insert(parts, "Dist: " .. math.floor(dist))
-                            end
-                            if CFG.ESPBounty then
-                                table.insert(parts, "Bounty: " .. tostring(getBounty(plr)))
-                            end
-
-                            espObj.Text.Text = table.concat(parts, " | ")
-                            espObj.Text.Position = pos
-                            espObj.Text.Visible = (#parts > 0)
-
-                            if CurrentTarget == plr then
-                                espObj.Text.Color = Color3.fromRGB(255, 100, 220) -- Akeno pink/purple
-                            else
-                                espObj.Text.Color = Color3.fromRGB(255, 255, 255)
-                            end
-
-                            show = true
                         end
                     end
                 end
-            end
 
-            if not show then
-                hideESP(plr)
+                if not show then
+                    hideESP(plr)
+                end
             end
         end
     end
@@ -3226,5 +3402,5 @@ LocalPlayer.CharacterAdded:Connect(function(char)
     end
 end)
 
-notify("Wizard Hub", "Loaded. Double-click lock, Q camlock, R kill mode, T combo. PH/Mirage/Kitsune hop ready.", 7)
-print("[Wizard Hub / Wizard Script] Loaded.")
+notify("High School DxD Hub", "Loaded. Sab manual hai - jo chahiye wahi ON karo. Q=camlock, R=kill mode, T=combo.", 7)
+print("[High School DxD Hub] Loaded.")

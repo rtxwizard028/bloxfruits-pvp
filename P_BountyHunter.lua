@@ -204,6 +204,19 @@ setDefault("NoCooldownHook", true)
 setDefault("AutoHaki", false)
 setDefault("AutoTeleportToTarget", false)
 
+-- Restore hunt state after server hop
+pcall(function()
+    local hunt = getgenv()._WizardHunt
+    if type(hunt) == "table" then
+        for k, v in pairs(hunt) do
+            if v == true and CFG[k] ~= nil then
+                CFG[k] = true
+            end
+        end
+        getgenv()._WizardHunt = nil
+    end
+end)
+
 -- =========================
 -- UI
 -- =========================
@@ -247,8 +260,8 @@ task.spawn(function()
         local frame = Instance.new("Frame")
         frame.Name = "AkenoFrame"
         frame.AnchorPoint = Vector2.new(0, 0.5)
-        frame.Position = UDim2.new(0, 10, 0.55, 0)
-        frame.Size = UDim2.new(0, 170, 0, 250)
+        frame.Position = UDim2.new(0, 8, 0.60, 0)
+        frame.Size = UDim2.new(0, 95, 0, 135)
         frame.BackgroundColor3 = Color3.fromRGB(20, 10, 30)
         frame.BackgroundTransparency = 0
         frame.BorderSizePixel = 0
@@ -276,30 +289,30 @@ task.spawn(function()
         local title = Instance.new("TextLabel")
         title.BackgroundTransparency = 1
         title.Position = UDim2.new(0, 0, 0, 6)
-        title.Size = UDim2.new(1, 0, 0, 22)
+        title.Size = UDim2.new(1, 0, 0, 16)
         title.Font = Enum.Font.GothamBlack
-        title.Text = "HIGH SCHOOL DXD HUB"
+        title.Text = "DXD HUB"
         title.TextColor3 = Color3.fromRGB(225, 170, 255)
-        title.TextSize = 13
+        title.TextSize = 10
         title.ZIndex = 12
         title.Parent = frame
 
         local subtitle = Instance.new("TextLabel")
         subtitle.BackgroundTransparency = 1
-        subtitle.Position = UDim2.new(0, 0, 0, 24)
-        subtitle.Size = UDim2.new(1, 0, 0, 14)
+        subtitle.Position = UDim2.new(0, 0, 0, 16)
+        subtitle.Size = UDim2.new(1, 0, 0, 10)
         subtitle.Font = Enum.Font.GothamBold
-        subtitle.Text = "Akeno Edition"
+        subtitle.Text = "Akeno"
         subtitle.TextColor3 = Color3.fromRGB(255, 120, 200)
-        subtitle.TextSize = 10
+        subtitle.TextSize = 8
         subtitle.ZIndex = 12
         subtitle.Parent = frame
 
         local img = Instance.new("ImageLabel")
         img.Name = "AkenoImage"
         img.AnchorPoint = Vector2.new(0.5, 0)
-        img.Position = UDim2.new(0.5, 0, 0, 42)
-        img.Size = UDim2.new(1, -14, 1, -72)
+        img.Position = UDim2.new(0.5, 0, 0, 28)
+        img.Size = UDim2.new(1, -10, 1, -46)
         img.BackgroundColor3 = Color3.fromRGB(15, 8, 24)
         img.BackgroundTransparency = 0
         img.BorderSizePixel = 0
@@ -319,12 +332,12 @@ task.spawn(function()
 
         local footer = Instance.new("TextLabel")
         footer.BackgroundTransparency = 1
-        footer.Position = UDim2.new(0, 0, 1, -24)
-        footer.Size = UDim2.new(1, 0, 0, 20)
+        footer.Position = UDim2.new(0, 0, 1, -16)
+        footer.Size = UDim2.new(1, 0, 0, 14)
         footer.Font = Enum.Font.GothamBold
-        footer.Text = "Blox Fruits | Akeno"
+        footer.Text = "DXD"
         footer.TextColor3 = Color3.fromRGB(210, 150, 255)
-        footer.TextSize = 10
+        footer.TextSize = 8
         footer.ZIndex = 12
         footer.Parent = frame
 
@@ -399,10 +412,12 @@ end)
 
 local MainTab = Window:CreateTab("Main", 4483362458)
 local CombatTab = Window:CreateTab("Combat", 4483362458)
+local MasteryTab = Window:CreateTab("Mastery", 4483362458)
 local TeleportTab = Window:CreateTab("Teleport", 4483362458)
 local MirageTab = Window:CreateTab("Mirage/Kitsune", 4483362458)
 local GachaTab = Window:CreateTab("Gacha/Fruits", 4483362458)
 local VisualTab = Window:CreateTab("Visuals", 4483362458)
+local GuideTab = Window:CreateTab("Guide", 4483362458)
 local MiscTab = Window:CreateTab("Misc", 4483362458)
 
 
@@ -842,7 +857,12 @@ local function tpToKitsuneShrine()
 end
 
 local function findPrehistoricIsland()
-    return Workspace:FindFirstChild("PrehistoricIsland") or findIslandByName("PrehistoricIsland") or findIslandByName("Prehistoric Island") or findIslandByName("Prehistoric")
+    return Workspace:FindFirstChild("PrehistoricIsland")
+        or Workspace:FindFirstChild("Prehistoric Island")
+        or Workspace:FindFirstChild("Map") and Workspace.Map:FindFirstChild("PrehistoricIsland")
+        or findIslandByName("PrehistoricIsland")
+        or findIslandByName("Prehistoric Island")
+        or findIslandByName("Prehistoric")
 end
 
 local function tpToPrehistoricIsland()
@@ -856,7 +876,13 @@ local function tpToPrehistoricIsland()
 end
 
 local function findFrozenDimension()
-    return Workspace:FindFirstChild("FrozenDimension") or findIslandByName("FrozenDimension") or findIslandByName("Frozen Dimension")
+    return Workspace:FindFirstChild("FrozenDimension")
+        or Workspace:FindFirstChild("Frozen Dimension")
+        or Workspace:FindFirstChild("DimensionalMicrochip")
+        or Workspace:FindFirstChild("Map") and Workspace.Map:FindFirstChild("FrozenDimension")
+        or findIslandByName("FrozenDimension")
+        or findIslandByName("Frozen Dimension")
+        or findIslandByName("Frozen")
 end
 
 local function tpToFrozenDimension()
@@ -866,7 +892,32 @@ local function tpToFrozenDimension()
         instantTeleportTo(cf + Vector3.new(0, 80, 0))
         return true
     end
+    -- fallback: sometimes portal/boat position exists
+    local portal = findIslandByName("Frozen") or findIslandByName("Dimensional")
+    local cf2 = getModelCFrame(portal)
+    if cf2 then
+        instantTeleportTo(cf2 + Vector3.new(0, 60, 0))
+        return true
+    end
     return false
+end
+
+local function findMirageIsland()
+    return Workspace:FindFirstChild("MirageIsland")
+        or Workspace:FindFirstChild("Mirage Island")
+        or Workspace:FindFirstChild("Map") and Workspace.Map:FindFirstChild("MirageIsland")
+        or findIslandByName("MirageIsland")
+        or findIslandByName("Mirage Island")
+        or findIslandByName("Mirage")
+end
+
+local function findKitsuneIslandObj()
+    return Workspace:FindFirstChild("KitsuneIsland")
+        or Workspace:FindFirstChild("Kitsune Island")
+        or Workspace:FindFirstChild("Map") and Workspace.Map:FindFirstChild("KitsuneIsland")
+        or findIslandByName("KitsuneIsland")
+        or findIslandByName("Kitsune Island")
+        or findIslandByName("Kitsune")
 end
 
 local function tpToMirageGear()
@@ -991,10 +1042,19 @@ end
 local function serverHop()
     local placeId = game.PlaceId
     local servers = {}
+    local cursor = ""
+    local url = "https://games.roblox.com/v1/games/" .. tostring(placeId) .. "/servers/Public?sortOrder=Asc&limit=100"
     local ok, result = pcall(function()
-        return HttpService:JSONDecode(game:HttpGet(
-            "https://games.roblox.com/v1/games/" .. tostring(placeId) .. "/servers/Public?sortOrder=Asc&limit=100"
-        ))
+        local body = nil
+        local req = (syn and syn.request) or (http and http.request) or http_request or request
+        if req then
+            local res = req({Url = url, Method = "GET"})
+            body = res and (res.Body or res.body)
+        end
+        if not body then
+            body = game:HttpGet(url)
+        end
+        return HttpService:JSONDecode(body)
     end)
     if ok and result and result.data then
         for _, srv in ipairs(result.data) do
@@ -1005,16 +1065,36 @@ local function serverHop()
     end
     if #servers > 0 then
         local pick = servers[math.random(1, #servers)]
-        TeleportService:TeleportToPlaceInstance(placeId, pick, LocalPlayer)
+        local okTp = pcall(function()
+            TeleportService:TeleportToPlaceInstance(placeId, pick, LocalPlayer)
+        end)
+        if not okTp then
+            pcall(function() TeleportService:Teleport(placeId, LocalPlayer) end)
+        end
         return true
     end
+    -- fallback: plain teleport
+    pcall(function() TeleportService:Teleport(placeId, LocalPlayer) end)
     return false
 end
 
 local function queueSelf()
     local q = queue_on_teleport or queueonteleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
     if q then
-        local loader = [[loadstring(game:HttpGet("https://raw.githubusercontent.com/rtxwizard028/bloxfruits-pvp/refs/heads/main/P_BountyHunter.lua"))()]]
+        local hunt = {
+            AutoFindMirage = CFG.AutoFindMirage and true or false,
+            AutoFindPrehistoric = CFG.AutoFindPrehistoric and true or false,
+            AutoFindFrozenDimension = CFG.AutoFindFrozenDimension and true or false,
+            AutoFindKitsuneIsland = CFG.AutoFindKitsuneIsland and true or false,
+            AutoFullMoonHop = CFG.AutoFullMoonHop and true or false,
+            AutoTeleportMirage = CFG.AutoTeleportMirage and true or false,
+            AutoTeleportPrehistoric = CFG.AutoTeleportPrehistoric and true or false,
+            AutoPrehistoricPressure = CFG.AutoPrehistoricPressure and true or false,
+            AutoKillLavaGolem = CFG.AutoKillLavaGolem and true or false,
+        }
+        local huntJson = HttpService:JSONEncode(hunt)
+        local loader = "getgenv()._WizardHunt=" .. huntJson .. "; " ..
+            [[loadstring(game:HttpGet("https://raw.githubusercontent.com/rtxwizard028/bloxfruits-pvp/refs/heads/main/P_BountyHunter.lua"))()]]
         pcall(function() q(loader) end)
         return true
     end
@@ -1620,6 +1700,25 @@ CombatTab:CreateToggle({
     Callback = function(v) CFG.AutoComboOnLock = v end
 })
 
+CombatTab:CreateButton({
+    Name = "COMBO START (One Tap Burst)",
+    Callback = function()
+        runProCombo(CurrentTarget or getTarget())
+        notify("Combo", "Combo burst start.", 2)
+    end
+})
+
+CombatTab:CreateButton({
+    Name = "COMBO STOP (Auto Combo Off)",
+    Callback = function()
+        CFG.AutoFullCombo = false
+        CFG.AutoComboOnHit = false
+        CFG.AutoComboOnLock = false
+        CFG.KillMode = false
+        notify("Combo", "Auto combo OFF.", 2)
+    end
+})
+
 CombatTab:CreateToggle({
     Name = "Pro Combo Cycle (Melee -> Sword -> Fruit auto switch)",
     CurrentValue = CFG.ProComboCycle,
@@ -1859,6 +1958,182 @@ CombatTab:CreateToggle({
 })
 
 -- =========================
+-- MASTERY TAB
+-- =========================
+MasteryTab:CreateSection("Auto Mastery (Gun / Sword / Melee / Fruit)")
+
+local masteryRunning = false
+local masteryToolName = ""
+local masteryMode = "Nearest Mob"
+local masteryMobName = ""
+
+local function getAllTools()
+    local out = {}
+    local seen = {}
+    local function add(container)
+        if not container then return end
+        for _, t in ipairs(container:GetChildren()) do
+            if t:IsA("Tool") and not seen[t.Name] then
+                seen[t.Name] = true
+                table.insert(out, t.Name)
+            end
+        end
+    end
+    add(LocalPlayer:FindFirstChild("Backpack"))
+    add(getChar(LocalPlayer))
+    table.sort(out)
+    return out
+end
+
+local function equipToolByName(name)
+    local char = getChar(LocalPlayer)
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if not char or not name or name == "" then return false end
+    local equipped = char:FindFirstChildOfClass("Tool")
+    if equipped and equipped.Name == name then return true end
+    local tool = (backpack and backpack:FindFirstChild(name)) or char:FindFirstChild(name)
+    if tool and tool:IsA("Tool") then
+        pcall(function()
+            local hum = getHum(LocalPlayer)
+            if hum then hum:EquipTool(tool) end
+        end)
+        return true
+    end
+    return false
+end
+
+local MasteryStatus = MasteryTab:CreateParagraph({Title = "Mastery Status", Content = "OFF"})
+
+local MasteryToolDropdown = MasteryTab:CreateDropdown({
+    Name = "Select Tool (Gun/Sword/Melee/Fruit)",
+    Options = getAllTools(),
+    CurrentOption = {},
+    MultipleOptions = false,
+    Callback = function(opt)
+        masteryToolName = type(opt) == "table" and opt[1] or opt or ""
+    end
+})
+
+MasteryTab:CreateButton({
+    Name = "Refresh Tool List",
+    Callback = function()
+        local tools = getAllTools()
+        pcall(function() MasteryToolDropdown:Refresh(tools) end)
+        notify("Mastery", "Tool list refreshed (" .. tostring(#tools) .. ")", 2)
+    end
+})
+
+MasteryTab:CreateInput({
+    Name = "Mob Name (blank = nearest)",
+    CurrentValue = "",
+    PlaceholderText = "e.g. Bandit / Lava Golem / NPC",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(text)
+        masteryMobName = tostring(text or "")
+    end
+})
+
+MasteryTab:CreateToggle({
+    Name = "Auto Mastery Farm (ON/OFF)",
+    CurrentValue = false,
+    Callback = function(v)
+        masteryRunning = v
+        if v then
+            notify("Mastery", "Auto Mastery ON. Tool select karke target mob ke paas jao.", 4)
+        else
+            notify("Mastery", "Auto Mastery OFF.", 2)
+        end
+    end
+})
+
+MasteryTab:CreateButton({
+    Name = "Stop Mastery",
+    Callback = function()
+        masteryRunning = false
+        notify("Mastery", "Mastery stopped.", 2)
+    end
+})
+
+MasteryTab:CreateParagraph({
+    Title = "Mastery Note",
+    Content = "Tool select karo (Skull Guitar, Dragon Storm, sword, melee, fruit etc.). Phir Auto Mastery ON karo. Script nearest/selected mob ke paas TP karke attack karega. Sab manual ON/OFF."
+})
+
+task.spawn(function()
+    while task.wait(0.25) do
+        if CFG.Enabled and masteryRunning then
+            pcall(function()
+                local myHRP = getHRP()
+                if not myHRP then return end
+
+                if masteryToolName and masteryToolName ~= "" then
+                    equipToolByName(masteryToolName)
+                end
+
+                local needle = string.lower(string.gsub(masteryMobName or "", "^%s*(.-)%s*$", "%1"))
+                local targetMobHRP = nil
+                local targetMobName = nil
+
+                local enemies = Workspace:FindFirstChild("Enemies")
+                local function scan(container)
+                    if not container then return end
+                    for _, mob in ipairs(container:GetChildren()) do
+                        if not (CFG.Enabled and masteryRunning) then return end
+                        if mob:IsA("Model") then
+                            local hum = mob:FindFirstChildOfClass("Humanoid")
+                            local hrp = mob:FindFirstChild("HumanoidRootPart")
+                            if hum and hrp and hum.Health > 0 then
+                                local n = string.lower(mob.Name or "")
+                                local okName = (needle == "") or n:find(needle, 1, true)
+                                if okName then
+                                    local d = (myHRP.Position - hrp.Position).Magnitude
+                                    if not targetMobHRP or d < (myHRP.Position - targetMobHRP.Position).Magnitude then
+                                        targetMobHRP = hrp
+                                        targetMobName = mob.Name
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+
+                scan(enemies)
+                if not targetMobHRP then
+                    -- fallback: scan workspace models named like mobs
+                    for _, mob in ipairs(Workspace:GetDescendants()) do
+                        if not (CFG.Enabled and masteryRunning) then break end
+                        if mob:IsA("Model") and mob:FindFirstChildOfClass("Humanoid") and mob:FindFirstChild("HumanoidRootPart") then
+                            local n = string.lower(mob.Name or "")
+                            if needle ~= "" and n:find(needle, 1, true) then
+                                local hum = mob:FindFirstChildOfClass("Humanoid")
+                                local hrp = mob:FindFirstChild("HumanoidRootPart")
+                                if hum and hrp and hum.Health > 0 then
+                                    targetMobHRP = hrp
+                                    targetMobName = mob.Name
+                                    break
+                                end
+                            end
+                        end
+                    end
+                end
+
+                if targetMobHRP then
+                    pcall(function()
+                        myHRP.CFrame = targetMobHRP.CFrame * CFrame.new(0, 0, 6)
+                    end)
+                    mouseClick()
+                    pcall(function() MasteryStatus:Set({Title = "Mastery Status", Content = "Farming: " .. tostring(targetMobName) .. " | Tool: " .. tostring(masteryToolName)}) end)
+                else
+                    pcall(function() MasteryStatus:Set({Title = "Mastery Status", Content = "No mob found. Mob name/area check karo."}) end)
+                end
+            end)
+        else
+            task.wait(0.25)
+        end
+    end
+end)
+
+-- =========================
 -- TELEPORT TAB
 -- =========================
 TeleportTab:CreateSection("Instant Teleport (no tween)")
@@ -1869,7 +2144,36 @@ TeleportTab:CreateButton({
         if tpToMirage() then
             notify("Teleport", "Mirage Island par teleport ho gaya.", 3)
         else
-            notify("Teleport", "Mirage Island nahi mili.", 3)
+            notify("Teleport", "Is server me Mirage nahi mili. Mirage tab me 'Hop Until Mirage' dabao.", 5)
+        end
+    end
+})
+
+TeleportTab:CreateButton({
+    Name = "Teleport to Prehistoric Island / PH (instant)",
+    Callback = function()
+        if tpToPrehistoricIsland() then
+            notify("Teleport", "PH par teleport ho gaya.", 3)
+        else
+            CFG.AutoFindPrehistoric = true
+            CFG.AutoTeleportPrehistoric = true
+            queueSelf()
+            notify("Teleport", "PH is server me nahi mila. Auto hop hunt start...", 5)
+            task.delay(1, function() serverHop() end)
+        end
+    end
+})
+
+TeleportTab:CreateButton({
+    Name = "Teleport to Frozen Dimension (instant / hunt)",
+    Callback = function()
+        if tpToFrozenDimension() then
+            notify("Teleport", "Frozen Dimension par teleport ho gaya.", 3)
+        else
+            CFG.AutoFindFrozenDimension = true
+            queueSelf()
+            notify("Teleport", "Frozen Dimension is server me nahi mila. Auto hop hunt start...", 5)
+            task.delay(1, function() serverHop() end)
         end
     end
 })
@@ -1880,7 +2184,7 @@ TeleportTab:CreateButton({
         if tpToKitsuneIsland() then
             notify("Teleport", "Kitsune Island par teleport ho gaya.", 3)
         else
-            notify("Teleport", "Kitsune Island nahi mili.", 3)
+            notify("Teleport", "Kitsune Island nahi mili. Mirage/Kitsune tab me hunt use karo.", 4)
         end
     end
 })
@@ -2087,7 +2391,25 @@ MirageTab:CreateButton({
         if tpToPrehistoricIsland() then
             notify("PH", "Prehistoric Island par teleport.", 3)
         else
-            notify("PH", "Prehistoric Island nahi mila.", 3)
+            notify("PH", "Is server me PH nahi mila. 'Hop Until PH' use karo.", 5)
+        end
+    end
+})
+
+MirageTab:CreateButton({
+    Name = "Server Hop Until PH (auto find + TP)",
+    Callback = function()
+        CFG.AutoFindPrehistoric = true
+        CFG.AutoTeleportPrehistoric = true
+        queueSelf()
+        local ph = findPrehistoricIsland()
+        if ph then
+            tpToPrehistoricIsland()
+            CFG.AutoFindPrehistoric = false
+            notify("PH", "PH mil gaya, TP done.", 4)
+        else
+            notify("PH", "PH hunt start... server hop chalega jab tak nahi milta.", 5)
+            task.delay(1, function() serverHop() end)
         end
     end
 })
@@ -2107,7 +2429,24 @@ MirageTab:CreateButton({
         if tpToFrozenDimension() then
             notify("Frozen", "Frozen Dimension par teleport.", 3)
         else
-            notify("Frozen", "Frozen Dimension nahi mila.", 3)
+            notify("Frozen", "Is server me Frozen Dimension nahi mila. 'Hop Until Frozen Dimension' use karo.", 5)
+        end
+    end
+})
+
+MirageTab:CreateButton({
+    Name = "Server Hop Until Frozen Dimension (auto find + TP)",
+    Callback = function()
+        CFG.AutoFindFrozenDimension = true
+        queueSelf()
+        local fd = findFrozenDimension()
+        if fd then
+            tpToFrozenDimension()
+            CFG.AutoFindFrozenDimension = false
+            notify("Frozen", "Frozen Dimension mil gaya, TP done.", 4)
+        else
+            notify("Frozen", "Frozen Dimension hunt start... server hop chalega jab tak nahi milta.", 5)
+            task.delay(1, function() serverHop() end)
         end
     end
 })
@@ -2122,7 +2461,40 @@ MirageTab:CreateToggle({
 })
 
 MirageTab:CreateButton({
-    Name = "Server Hop (queue script and hop)",
+    Name = "Server Hop Until Mirage (auto find + TP)",
+    Callback = function()
+        CFG.AutoFindMirage = true
+        queueSelf()
+        local mirage = findMirageIsland()
+        if mirage then
+            tpToMirage()
+            CFG.AutoFindMirage = false
+            notify("Mirage", "Mirage mil gaya, TP done.", 4)
+        else
+            notify("Mirage", "Mirage hunt start... server hop chalega jab tak nahi milta.", 5)
+            task.delay(1, function() serverHop() end)
+        end
+    end
+})
+
+MirageTab:CreateButton({
+    Name = "Server Hop Until Full Moon",
+    Callback = function()
+        CFG.AutoFullMoonHop = true
+        queueSelf()
+        local full = findFullMoon()
+        if full then
+            CFG.AutoFullMoonHop = false
+            notify("Full Moon", "Ye server full moon hai.", 4)
+        else
+            notify("Full Moon", "Full moon hunt start... server hop chalega.", 5)
+            task.delay(1, function() serverHop() end)
+        end
+    end
+})
+
+MirageTab:CreateButton({
+    Name = "Server Hop (normal)",
     Callback = function()
         queueSelf()
         serverHop()
@@ -2369,6 +2741,94 @@ VisualTab:CreateButton({
             if wm then wm.Enabled = not wm.Enabled end
         end)
     end
+})
+
+-- =========================
+-- GUIDE
+-- =========================
+GuideTab:CreateSection("PvP Tabahi Setup (Step by Step)")
+
+GuideTab:CreateParagraph({
+    Title = "Step 1 - Target Lock",
+    Content = "1) Main tab me Target Mode set karo (Nearest/Manual). 2) Dushman player pe DOUBLE-CLICK karo = lock target. 3) Manual name bhi daal sakte ho."
+})
+
+GuideTab:CreateParagraph({
+    Title = "Step 2 - PvP ON (manual)",
+    Content = "Combat tab me ye ON karo: Camlock, Hard Lock, Kill Mode (ya R key), Auto Teleport To Target (inescapable stick), Stick To Target, Attack Aura, Auto Click. Combo chahiye to Auto Full Combo / Auto Combo On Hit / Auto Combo On Lock ON karo."
+})
+
+GuideTab:CreateParagraph({
+    Title = "Step 3 - Combo Settings",
+    Content = "Pro Combo Cycle ON rakho (Melee -> Sword -> Fruit -> Melee). Fruit combo keys default Z,X,C,V,F (Portal/all fruits). Zarurat ho to apne fruit/sword keys UI me badal do. T key se one-tap combo burst."
+})
+
+GuideTab:CreateParagraph({
+    Title = "Step 4 - Safe / Strong",
+    Content = "Low HP me Safe Mode ON kar sakte ho. Speed/Fly/Noclip sirf zarurat pe. Team Check situation ke hisaab se. Sab manual ON/OFF hai."
+})
+
+GuideTab:CreateButton({
+    Name = "PvP ON (Tabahi Preset)",
+    Callback = function()
+        CFG.Enabled = true
+        CFG.Camlock = true
+        CFG.HardLock = true
+        CFG.KillMode = true
+        CFG.AutoTeleportToTarget = true
+        CFG.StickToTarget = true
+        CFG.StickMode = "Behind"
+        CFG.AttackAura = true
+        CFG.AutoClick = true
+        CFG.AutoFullCombo = true
+        CFG.AutoComboOnLock = true
+        CFG.AutoComboOnHit = false
+        CFG.ProComboCycle = true
+        CFG.AimLockOnCombo = true
+        CFG.FastAttack = true
+        CFG.NoAttackCooldown = true
+        CFG.DoubleClickLock = true
+        notify("PvP", "Tabahi preset ON. Ab target double-click karo.", 5)
+    end
+})
+
+GuideTab:CreateButton({
+    Name = "PvP OFF (Safe Stop)",
+    Callback = function()
+        CFG.Camlock = false
+        CFG.KillMode = false
+        CFG.AutoTeleportToTarget = false
+        CFG.StickToTarget = false
+        CFG.AttackAura = false
+        CFG.AutoClick = false
+        CFG.AutoFullCombo = false
+        CFG.AutoComboOnLock = false
+        CFG.AutoComboOnHit = false
+        CFG.AutoDodge = false
+        notify("PvP", "PvP preset OFF.", 3)
+    end
+})
+
+GuideTab:CreateSection("Full Script Guide (Simple)")
+
+GuideTab:CreateParagraph({
+    Title = "PH / Frozen / Mirage / Kitsune",
+    Content = "Mirage/Kitsune tab use karo. Agar island us server me nahi hai to 'Server Hop Until ...' button dabao. Script server hop karegi, script reload hogi (queue_on_teleport), aur island milte hi TP karegi. PH mode me Pressure Control + Lava Golem toggles alag se ON kar sakte ho."
+})
+
+GuideTab:CreateParagraph({
+    Title = "Gacha (Kitsune/Dragon)",
+    Content = "Gacha tab: target list Kitsune,Dragon,Dragon-East,Dragon-West set hai. 'Spin Gacha Now' ya 'Auto Spin Loop' manually ON karo. Cooldown bypass best effort hai; server-side limit ho to status me error dikhega. Dealer Sniper stock me exact fruit aane par buy karta hai."
+})
+
+GuideTab:CreateParagraph({
+    Title = "Mastery",
+    Content = "Mastery tab me tool select karo (Skull Guitar, Dragon Storm, gun, sword, melee, fruit). Mob name blank chhodo = nearest mob. Auto Mastery ON karo, Stop se OFF."
+})
+
+GuideTab:CreateParagraph({
+    Title = "Lag / Mobile",
+    Content = "Default sab OFF hai isliye lag kam. Sirf wahi ON karo jo chahiye. Akeno panel chhota hai, Visuals tab se hide/show kar sakte ho."
 })
 
 -- =========================
@@ -2840,22 +3300,29 @@ task.spawn(function()
     end
 end)
 
+local _lastHopNotify = 0
+local function hopNotify(title, msg)
+    if tick() - _lastHopNotify > 8 then
+        _lastHopNotify = tick()
+        notify(title, msg, 3)
+    end
+end
+
 task.spawn(function()
     while task.wait(2) do
         if CFG.Enabled and CFG.AutoFindMirage then
-            local mirage = Workspace:FindFirstChild("MirageIsland") or findIslandByName("MirageIsland")
+            local mirage = findMirageIsland()
             if mirage then
-                notify("Mirage", "Mirage Island mil gayi!", 5)
-                if CFG.AutoTeleportMirage then
-                    tpToMirage()
-                end
+                notify("Mirage", "Mirage Island mil gayi! Teleporting...", 5)
+                task.wait(0.3)
+                tpToMirage()
                 CFG.AutoFindMirage = false
             else
-                notify("Mirage", "Mirage nahi mili, server hop...", 2)
+                hopNotify("Mirage", "Mirage nahi mili, server hop...")
                 queueSelf()
                 task.wait(1)
                 serverHop()
-                task.wait(10)
+                task.wait(12)
             end
         end
     end
@@ -2866,17 +3333,19 @@ task.spawn(function()
         if CFG.Enabled and CFG.AutoFindPrehistoric then
             local ph = findPrehistoricIsland()
             if ph then
-                notify("Prehistoric", "Prehistoric Island (PH) mil gaya!", 5)
-                if CFG.AutoTeleportPrehistoric then
-                    tpToPrehistoricIsland()
-                end
+                notify("PH", "Prehistoric Island mil gaya! Teleporting...", 5)
+                task.wait(0.3)
+                tpToPrehistoricIsland()
                 CFG.AutoFindPrehistoric = false
+                if CFG.AutoKillLavaGolem or CFG.AutoPrehistoricPressure then
+                    notify("PH", "PH mode active: Lava Golem / Pressure control ON.", 4)
+                end
             else
-                notify("Prehistoric", "PH nahi mila, server hop...", 2)
+                hopNotify("PH", "PH nahi mila, server hop ho raha hai...")
                 queueSelf()
                 task.wait(1)
                 serverHop()
-                task.wait(10)
+                task.wait(12)
             end
         end
     end
@@ -2887,15 +3356,16 @@ task.spawn(function()
         if CFG.Enabled and CFG.AutoFindFrozenDimension then
             local fd = findFrozenDimension()
             if fd then
-                notify("Frozen Dimension", "Frozen Dimension mil gaya!", 5)
+                notify("Frozen", "Frozen Dimension mil gaya! Teleporting...", 5)
+                task.wait(0.3)
                 tpToFrozenDimension()
                 CFG.AutoFindFrozenDimension = false
             else
-                notify("Frozen Dimension", "Frozen Dimension nahi mila, server hop...", 2)
+                hopNotify("Frozen", "Frozen Dimension nahi mila, server hop...")
                 queueSelf()
                 task.wait(1)
                 serverHop()
-                task.wait(10)
+                task.wait(12)
             end
         end
     end
@@ -2966,19 +3436,20 @@ task.spawn(function()
 end)
 
 task.spawn(function()
-    while task.wait(3) do
+    while task.wait(2) do
         if CFG.Enabled and CFG.AutoFindKitsuneIsland then
-            local kitsune = Workspace:FindFirstChild("KitsuneIsland") or findIslandByName("KitsuneIsland")
+            local kitsune = findKitsuneIslandObj()
             if kitsune then
-                notify("Kitsune", "Kitsune Island mil gaya!", 5)
+                notify("Kitsune", "Kitsune Island mil gaya! Teleporting...", 5)
+                task.wait(0.3)
                 tpToKitsuneIsland()
                 CFG.AutoFindKitsuneIsland = false
             else
-                notify("Kitsune", "Kitsune Island nahi mila, server hop...", 2)
+                hopNotify("Kitsune", "Kitsune Island nahi mila, server hop...")
                 queueSelf()
                 task.wait(1)
                 serverHop()
-                task.wait(10)
+                task.wait(12)
             end
         end
     end
